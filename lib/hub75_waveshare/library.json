@@ -1,0 +1,16 @@
+{
+  "name": "hub75_waveshare",
+  "version": "1.0.0",
+  "description": "ESP32-HUB75-MatrixPanel-DMA as shipped by Waveshare for the ESP32-S3-RGB-Matrix board, unmodified.",
+  "license": "Apache-2.0",
+  "platforms": "espressif32",
+  "dependencies": {
+    "adafruit/Adafruit GFX Library": "2.0.0",
+    "adafruit/Adafruit BusIO": "1.17.4"
+  },
+  "build": {
+    "srcDir": ".",
+    "includeDir": ".",
+    "srcFilter": ["+<*.cpp>"]
+  }
+}
