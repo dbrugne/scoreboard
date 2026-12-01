@@ -7,8 +7,8 @@ Firmware of an LED scoreboard for improv theatre matches (La Bulle Carrée). Dea
 - Everything in the repository is in English.
 - The owner never edits code. He is a senior developer, new to ESP32 and C++: explain non-obvious choices.
 - Never mention the assistant in code, comments or commit messages.
-- Never `git add` a `.md` file unless explicitly asked.
-- Small, atomic commits on `main`; short message, no body.
+- **Never commit or push without the owner's explicit order**, given for that specific work. An earlier authorisation does not carry over. This covers every file, `CLAUDE.md` included.
+- When ordered to commit: small, atomic commits on `main`; short message, no body. Propose the list of commit messages first.
 - This file is maintained across sessions; the remaining work is tracked in its TODO section.
 
 ## Writing rules (documentation and comments)
@@ -46,29 +46,18 @@ PlatformIO runs from `.venv` (Python 3.14; the platform rejects 3.15): `python3.
 - Reset erases the match; nothing is archived.
 - The third-foul penalty point cannot be disabled.
 - The repeat guard applies to point and foul buttons only, so undo can be pressed repeatedly.
-- Persistence: the action list is stored as a single NVS blob in the default `nvs` partition, rewritten on every action. A blob write is atomic, so a power cut leaves either the previous or the new list.
 - PSRAM stays uninitialised (no `BOARD_HAS_PSRAM`): nothing needs it and its boot-time init delays the first frame.
-
-## Validated display configuration (to implement in `src/`, then remove from here)
-
-- HUB75 pins (R1 G1 B1 R2 G2 B2 / A B C D E / LAT OE CLK): `4,5,6, 7,15,16, 18,8,3,42,9, 40,2,41`.
-- 1/8 scan: `HUB75_I2S_CFG mxconfig(64 * 2, 32 / 2, 4, pins)` with `VirtualMatrixPanel_T<CHAIN_NONE, ScanTypeMapping<FOUR_SCAN_32PX_HIGH>>`, `driver = ICN2038S`, `clkphase = false`.
-- `setPixelColorDepthBits(5)`, `min_refresh_rate = 120`, `i2sspeed = HZ_8M` → 162 Hz measured (`calculated_refresh_rate`). Keep this figure.
-- The library addresses the chain in reverse: canvas module `n` is library module `3 - n`.
-- Default brightness about 25 % (`setBrightness8(64)`).
 
 ## TODO
 
 Bench available now: 4 modules in landscape, BOOT button. PCF8574 from 3 Dec, ribbons and buttons from 5 Dec.
 
-1. **Display driver** (`src/`): apply the validated configuration; push the canvas to the panel through one mapping function (canvas pixel → module, rotation → library coordinates), sending only changed pixels. Check 162 Hz and that flash mode OPI boots (first flash).
-2. **Command sources**: serial console (one key per command) and BOOT button, feeding the same `Command` as the front buttons. Future sources (BLE iOS app, remote button box) plug in the same way.
-3. **Persistence**: save on every action, restore at boot including undo history. Watchdog on. Boot to score in under 1 s (measure).
-4. **Undo hold screen**: from 1 s, progress bar and "New match?"; reset at 4 s.
-5. **Layout**: digit style to be challenged by the owner once assembled.
-6. **PCF8574** (3 Dec): I2C scan at boot, clear serial message when absent, degraded mode without it. IO45/IO46 are strapping pins (IO45 = VDD_SPI voltage, IO46 = boot mode with IO0): before wiring, read the VDD_SPI eFuses (`espefuse summary`) to know whether a pull-up on IO45 can change the flash voltage. Fallback if the board does not boot: remove the module's pull-ups, enable the internal ones after boot, 100 kHz bus.
-7. **Portrait calibration** (5 Dec): test pattern per module (marked corner, arrow, module number) to find each module's rotation, recorded in the mapping function. In landscape, the frame's vertical edge shows on the wrong side on modules 1 and 4: investigate here.
-8. Brightness: configurable; manual adjustment from the panel is a possible extension (one more button).
-9. Extensions not to block: more modules.
-10. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
-11. Last, once everything works: move to a recent Arduino-ESP32 core (the library relies on internal GDMA/LCD APIs, hence the 3.3.7 pin).
+1. **First flash** (untested on hardware: display driver, storage, serial console, BOOT button): the board boots with flash mode OPI; refresh rate is 162 Hz (`?` on the serial console); the score survives a power cut; score shown in under 1 s (printed at boot).
+2. **Undo hold screen**: from 1 s, progress bar and "New match?"; reset at 4 s.
+3. **Layout**: digit style to be challenged by the owner once assembled.
+4. **PCF8574** (3 Dec): I2C scan at boot, clear serial message when absent, degraded mode without it. IO45/IO46 are strapping pins (IO45 = VDD_SPI voltage, IO46 = boot mode with IO0): before wiring, read the VDD_SPI eFuses (`espefuse summary`) to know whether a pull-up on IO45 can change the flash voltage. Fallback if the board does not boot: remove the module's pull-ups, enable the internal ones after boot, 100 kHz bus.
+5. **Portrait calibration** (5 Dec): test pattern per module (marked corner, arrow, module number) to find each module's rotation, recorded in `kRotations` (`src/display.cpp`). In landscape, the frame's vertical edge shows on the wrong side on modules 1 and 4: investigate here.
+6. Brightness: configurable; manual adjustment from the panel is a possible extension (one more button).
+7. Extensions not to block: more modules.
+8. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
+9. Last, once everything works: move to a recent Arduino-ESP32 core (the library relies on internal GDMA/LCD APIs, hence the 3.3.7 pin).
