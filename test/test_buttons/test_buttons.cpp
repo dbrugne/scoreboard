@@ -1,0 +1,125 @@
+#include <unity.h>
+
+#include <vector>
+
+#include "buttons.h"
+
+using namespace sb;
+
+namespace {
+
+constexpr uint8_t kPointLeft = 1 << 0;
+constexpr uint8_t kUndo = 1 << 2;
+constexpr uint8_t kPointRight = 1 << 4;
+
+// Drives Buttons with a 10 ms polling clock and collects the events.
+struct Bench {
+  Buttons buttons;
+  uint32_t now = 0;
+  std::vector<InputEvent> events;
+
+  void hold(uint8_t mask, uint32_t durationMs) {
+    for (uint32_t end = now + durationMs; now < end; now += 10) {
+      InputEvent out[kButtonCount];
+      const size_t n = buttons.poll(mask, now, out);
+      events.insert(events.end(), out, out + n);
+    }
+  }
+  void press(uint8_t mask) {
+    hold(mask, 100);
+    hold(0, 100);
+  }
+};
+
+void expectEvent(const Bench& b, size_t index, Command command, bool ignored) {
+  TEST_ASSERT_GREATER_THAN(index, b.events.size());
+  TEST_ASSERT_EQUAL(static_cast<int>(command), static_cast<int>(b.events[index].command));
+  TEST_ASSERT_EQUAL(ignored, b.events[index].ignored);
+}
+
+}  // namespace
+
+void setUp() {}
+void tearDown() {}
+
+static void test_point_fires_on_press_once() {
+  Bench b;
+  b.hold(kPointLeft, 500);
+  TEST_ASSERT_EQUAL(1, b.events.size());
+  expectEvent(b, 0, Command::PointLeft, false);
+}
+
+static void test_bounce_shorter_than_debounce_is_filtered() {
+  Bench b;
+  b.hold(kPointLeft, 20);
+  b.hold(0, 100);
+  TEST_ASSERT_EQUAL(0, b.events.size());
+}
+
+static void test_repeat_on_same_button_is_ignored_within_guard() {
+  Bench b;
+  b.press(kPointLeft);
+  b.press(kPointLeft);
+  TEST_ASSERT_EQUAL(2, b.events.size());
+  expectEvent(b, 1, Command::PointLeft, true);
+  b.hold(0, kRepeatGuardMs);
+  b.press(kPointLeft);
+  expectEvent(b, 2, Command::PointLeft, false);
+}
+
+static void test_guard_does_not_block_other_buttons() {
+  Bench b;
+  b.press(kPointLeft);
+  b.press(kPointRight);
+  expectEvent(b, 1, Command::PointRight, false);
+}
+
+static void test_both_points_pressed_together() {
+  Bench b;
+  b.press(kPointLeft | kPointRight);
+  TEST_ASSERT_EQUAL(2, b.events.size());
+  expectEvent(b, 0, Command::PointLeft, false);
+  expectEvent(b, 1, Command::PointRight, false);
+}
+
+static void test_short_undo_fires_on_release_and_repeats() {
+  Bench b;
+  b.hold(kUndo, 300);
+  TEST_ASSERT_EQUAL(0, b.events.size());
+  b.hold(0, 100);
+  b.press(kUndo);
+  TEST_ASSERT_EQUAL(2, b.events.size());
+  expectEvent(b, 0, Command::Undo, false);
+  expectEvent(b, 1, Command::Undo, false);
+}
+
+static void test_undo_released_between_hold_and_reset_does_nothing() {
+  Bench b;
+  b.hold(kUndo, 2500);
+  TEST_ASSERT_GREATER_THAN(kHoldMs, b.buttons.undoHeldMs(b.now));
+  b.hold(0, 100);
+  TEST_ASSERT_EQUAL(0, b.events.size());
+  TEST_ASSERT_EQUAL(0, b.buttons.undoHeldMs(b.now));
+}
+
+static void test_undo_held_fires_reset_once() {
+  Bench b;
+  b.hold(kUndo, 6000);
+  TEST_ASSERT_EQUAL(0, b.buttons.undoHeldMs(b.now));
+  b.hold(0, 100);
+  TEST_ASSERT_EQUAL(1, b.events.size());
+  expectEvent(b, 0, Command::Reset, false);
+}
+
+int main() {
+  UNITY_BEGIN();
+  RUN_TEST(test_point_fires_on_press_once);
+  RUN_TEST(test_bounce_shorter_than_debounce_is_filtered);
+  RUN_TEST(test_repeat_on_same_button_is_ignored_within_guard);
+  RUN_TEST(test_guard_does_not_block_other_buttons);
+  RUN_TEST(test_both_points_pressed_together);
+  RUN_TEST(test_short_undo_fires_on_release_and_repeats);
+  RUN_TEST(test_undo_released_between_hold_and_reset_does_nothing);
+  RUN_TEST(test_undo_held_fires_reset_once);
+  return UNITY_END();
+}
