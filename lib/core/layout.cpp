@@ -4,6 +4,7 @@
 
 #include "brightness.h"
 #include "digit_font.h"
+#include "text.h"
 
 namespace sb {
 
@@ -33,12 +34,23 @@ constexpr int kGaugeWidth = 6;
 constexpr int kGaugeGap = 2;
 constexpr int kGaugeSegment = (kDigitHeight - (kBrightnessLevels - 1) * kGaugeGap) / kBrightnessLevels;
 
+constexpr int kPromptScale = 2;
+constexpr int kPromptLineGap = 4;
+constexpr int kPromptTop = 4;
+constexpr int kBarWidth = 100;
+constexpr int kBarHeight = 10;
+constexpr int kBarTop = kCanvasHeight - kPromptTop - kBarHeight;
+
 // Draws a rectangle outline, one pixel thick.
 void drawFrame(Canvas& canvas, int x, int y, int width, int height, Color color) {
   canvas.fillRect(x, y, width, 1, color);
   canvas.fillRect(x, y + height - 1, width, 1, color);
   canvas.fillRect(x, y, 1, height, color);
   canvas.fillRect(x + width - 1, y, 1, height, color);
+}
+
+void drawCentredText(Canvas& canvas, int y, const char* text) {
+  drawText(canvas, (kCanvasWidth - textWidth(text, kPromptScale)) / 2, y, text, kPromptScale, kDigitColor);
 }
 
 }  // namespace
@@ -74,6 +86,18 @@ void drawBrightnessGauge(Canvas& canvas, uint8_t level) {
       drawFrame(canvas, x, y, kGaugeWidth, kGaugeSegment, kGaugeColor);
     }
   }
+}
+
+void drawResetPrompt(Canvas& canvas, uint32_t heldMs, uint32_t totalMs) {
+  canvas.fill(0);
+  // Shown to a French-speaking audience.
+  drawCentredText(canvas, kPromptTop, "Nouveau");
+  drawCentredText(canvas, kPromptTop + kTextHeight * kPromptScale + kPromptLineGap, "match ?");
+
+  const int x = (kCanvasWidth - kBarWidth) / 2;
+  drawFrame(canvas, x, kBarTop, kBarWidth, kBarHeight, kDigitColor);
+  const uint32_t held = heldMs < totalMs ? heldMs : totalMs;
+  canvas.fillRect(x, kBarTop, static_cast<int>(kBarWidth * held / totalMs), kBarHeight, kDigitColor);
 }
 
 }  // namespace sb

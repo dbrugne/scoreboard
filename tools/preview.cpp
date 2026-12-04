@@ -65,4 +65,7 @@ int main() {
     writeBmp(canvas, name);
     printf("%s\n", name);
   }
+  drawResetPrompt(canvas, 3, 5);
+  writeBmp(canvas, "preview/reset_prompt.bmp");
+  printf("preview/reset_prompt.bmp\n");
 }

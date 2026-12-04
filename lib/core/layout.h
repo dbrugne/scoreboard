@@ -16,4 +16,7 @@ void drawScore(Canvas& canvas, const Score& score);
 // Vertical gauge in the gap between the two scores, drawn over drawScore().
 void drawBrightnessGauge(Canvas& canvas, uint8_t level);
 
+// Whole-canvas confirmation shown while the reset button is held: the bar fills as heldMs nears totalMs.
+void drawResetPrompt(Canvas& canvas, uint32_t heldMs, uint32_t totalMs);
+
 }  // namespace sb

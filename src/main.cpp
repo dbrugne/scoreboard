@@ -20,15 +20,22 @@ uint8_t brightnessLevel = 0;
 bool gaugeOn = false;
 uint32_t gaugeSince = 0;
 
-enum class Screen { Score, Gauge };
+enum class Screen { Score, Gauge, ResetPrompt };
 Screen shownScreen = Screen::Score;
 
-Screen currentScreen() { return gaugeOn ? Screen::Gauge : Screen::Score; }
+Screen currentScreen() {
+  if (buttons.resetPending()) return Screen::ResetPrompt;
+  return gaugeOn ? Screen::Gauge : Screen::Score;
+}
 
 void render(uint32_t now) {
   shownScreen = currentScreen();
-  sb::drawScore(canvas, match.score());
-  if (shownScreen == Screen::Gauge) sb::drawBrightnessGauge(canvas, brightnessLevel);
+  if (shownScreen == Screen::ResetPrompt) {
+    sb::drawResetPrompt(canvas, buttons.resetHeldMs(now), sb::kResetHoldMs);
+  } else {
+    sb::drawScore(canvas, match.score());
+    if (shownScreen == Screen::Gauge) sb::drawBrightnessGauge(canvas, brightnessLevel);
+  }
   display::show(canvas);
 }
 
@@ -113,5 +120,7 @@ void loop() {
   pollButtons(now);
   pollSerial(now);
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
-  if (currentScreen() != shownScreen) render(now);
+  // The reset prompt's bar moves at every poll; the other screens change only with a command.
+  const Screen screen = currentScreen();
+  if (screen != shownScreen || screen == Screen::ResetPrompt) render(now);
 }
