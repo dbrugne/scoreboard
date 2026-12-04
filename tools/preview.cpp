@@ -1,8 +1,9 @@
-// Renders sample scores to preview/*.bmp on the host: `pio run -e preview -t exec`.
+// Renders sample screens to preview/*.bmp on the host: `pio run -e preview -t exec`.
 #include <cstdio>
 #include <filesystem>
 #include <string>
 
+#include "brightness.h"
 #include "layout.h"
 
 using namespace sb;
@@ -53,6 +54,14 @@ int main() {
     drawScore(canvas, score);
     char name[64];
     snprintf(name, sizeof(name), "preview/score_%02d_%02d.bmp", s[0], s[2]);
+    writeBmp(canvas, name);
+    printf("%s\n", name);
+  }
+  for (uint8_t level = 0; level < kBrightnessLevels; level++) {
+    drawScore(canvas, Score{{{19, 2}, {18, 0}}});
+    drawBrightnessGauge(canvas, level);
+    char name[64];
+    snprintf(name, sizeof(name), "preview/brightness_%d.bmp", kBrightnessPercents[level]);
     writeBmp(canvas, name);
     printf("%s\n", name);
   }

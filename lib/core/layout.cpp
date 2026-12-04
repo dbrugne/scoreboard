@@ -2,6 +2,7 @@
 
 #include <initializer_list>
 
+#include "brightness.h"
 #include "digit_font.h"
 
 namespace sb {
@@ -28,6 +29,18 @@ constexpr Zones kZones[2] = {
     {kCanvasWidth - kFoulDiameter, kHalfWidth + kInnerMargin},
 };
 
+constexpr int kGaugeWidth = 6;
+constexpr int kGaugeGap = 2;
+constexpr int kGaugeSegment = (kDigitHeight - (kBrightnessLevels - 1) * kGaugeGap) / kBrightnessLevels;
+
+// Draws a rectangle outline, one pixel thick.
+void drawFrame(Canvas& canvas, int x, int y, int width, int height, Color color) {
+  canvas.fillRect(x, y, width, 1, color);
+  canvas.fillRect(x, y + height - 1, width, 1, color);
+  canvas.fillRect(x, y, 1, height, color);
+  canvas.fillRect(x + width - 1, y, 1, height, color);
+}
+
 }  // namespace
 
 void drawScore(Canvas& canvas, const Score& score) {
@@ -47,6 +60,19 @@ void drawScore(Canvas& canvas, const Score& score) {
       x += kNarrowOneWidth + kDigitGap;
     }
     canvas.drawGlyph(x, kTop, kDigitRows[s.points % 10], kDigitWidth, kDigitHeight, kDigitColor);
+  }
+}
+
+void drawBrightnessGauge(Canvas& canvas, uint8_t level) {
+  const int x = (kCanvasWidth - kGaugeWidth) / 2;
+  for (int i = 0; i < kBrightnessLevels; i++) {
+    // Segment 0 is the lowest.
+    const int y = kTop + (kBrightnessLevels - 1 - i) * (kGaugeSegment + kGaugeGap);
+    if (i <= level) {
+      canvas.fillRect(x, y, kGaugeWidth, kGaugeSegment, kGaugeColor);
+    } else {
+      drawFrame(canvas, x, y, kGaugeWidth, kGaugeSegment, kGaugeColor);
+    }
   }
 }
 

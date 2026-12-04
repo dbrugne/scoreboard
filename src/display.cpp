@@ -12,8 +12,6 @@ constexpr int kModules = 4;
 constexpr int kModuleWidth = 64;
 constexpr int kModuleHeight = 32;
 
-constexpr uint8_t kBrightness = 64;  // Out of 255.
-
 // R1 G1 B1, R2 G2 B2, A B C D E, LAT OE CLK, as wired on the Waveshare board.
 const HUB75_I2S_CFG::i2s_pins kPins = {4, 5, 6, 7, 15, 16, 18, 8, 3, 42, 9, 40, 2, 41};
 
@@ -44,7 +42,7 @@ void drawPixel(int x, int y, sb::Color color) {
 
 }  // namespace
 
-bool begin() {
+bool begin(uint8_t brightnessPercent) {
   HUB75_I2S_CFG config(kModuleWidth * 2, kModuleHeight / 2, kModules, kPins);
   config.driver = HUB75_I2S_CFG::ICN2038S;
   config.clkphase = false;
@@ -55,11 +53,13 @@ bool begin() {
 
   dma = new MatrixPanel_I2S_DMA(config);
   if (!dma->begin()) return false;
-  dma->setBrightness8(kBrightness);
+  setBrightness(brightnessPercent);
   panel = new Panel(1, kModules, kModuleWidth, kModuleHeight);
   panel->setDisplay(*dma);
   return true;
 }
+
+void setBrightness(uint8_t percent) { dma->setBrightness8(percent * 255 / 100); }
 
 void show(const sb::Canvas& canvas) {
   for (int y = 0; y < sb::kCanvasHeight; y++) {

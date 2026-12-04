@@ -2,11 +2,14 @@
 
 #include <Preferences.h>
 
+#include "brightness.h"
+
 namespace storage {
 
 namespace {
 
 constexpr char kKey[] = "actions";
+constexpr char kBrightnessKey[] = "brightness";
 Preferences prefs;
 
 }  // namespace
@@ -26,5 +29,12 @@ void save(const sb::Match& match) {
     prefs.putBytes(kKey, match.data(), match.size());
   }
 }
+
+uint8_t loadBrightnessLevel() {
+  const uint8_t level = prefs.getUChar(kBrightnessKey, 0);
+  return level < sb::kBrightnessLevels ? level : 0;
+}
+
+void saveBrightnessLevel(uint8_t level) { prefs.putUChar(kBrightnessKey, level); }
 
 }  // namespace storage
