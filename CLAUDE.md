@@ -24,6 +24,7 @@ Firmware of an LED scoreboard for improv theatre matches (La Bulle Carrée). Dea
 - **Display**: 4 outdoor P5 LED modules, 64×32 px, 320×160 mm, HUB75, ICN2038S driver, 1/8 scan. Final mounting: portrait, side by side, 64×32 cm. Chained OUT→IN with 30 cm 16-pin IDC ribbons, all modules facing the same way.
 - **Power**: Mean Well LRS-200-5 (5 V / 40 A, set to 5.03 V). Two factory Y cables (modules 1-2 and 3-4). Board powered through the "Alim" USB-C via a terminal-block adapter. IEC mains inlet with switch; no other power button.
 - **Buttons**: 7 momentary push buttons, dry contacts, each between a PCF8574 pin and GND (active low), with an external 4.7 kΩ pull-up to 3V3 on P0–P6; P7 is free. Front: point = green, foul = yellow, undo = white (centre). Rear: brightness and reset, black. Pin assignment: `lib/core/buttons.h`.
+- **Speaker**: supplied with the board, plugs into its dedicated speaker port; gives audio feedback alongside the visual one.
 - **PCF8574**: I2C expander on the board's only extension header (GND, 3V3, IO45, IO46).
 
 ### Safety
@@ -59,9 +60,10 @@ Bench available now: 4 modules in landscape, BOOT button. PCF8574 from 3 Dec, ri
 1. **First flash**: display driver, storage, serial console and BOOT button have never run on hardware; settle the "first flash" questions.
 2. **PCF8574**: read the 7 buttons (until then only BOOT and the serial console drive the scoreboard). I2C scan at boot, clear serial message when absent, degraded mode without it. IO45/IO46 are strapping pins (IO45 = VDD_SPI voltage, IO46 = boot mode with IO0): read the VDD_SPI eFuses (`espefuse summary`) before wiring. Fallback if the board does not boot: remove the module's pull-ups, enable the internal ones after boot, 100 kHz bus.
 3. **Portrait calibration** (5 Dec): test pattern per module (marked corner, arrow, module number); rotations are recorded in `kRotations` (`src/display.cpp`).
-4. Extensions not to block: more modules.
-5. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
-6. Last, once everything works: move to a recent Arduino-ESP32 core (the library relies on internal GDMA/LCD APIs, hence the 3.3.7 pin).
+4. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
+5. Extensions not to block: more modules.
+6. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
+7. Last, once everything works: move to a recent Arduino-ESP32 core (the library relies on internal GDMA/LCD APIs, hence the 3.3.7 pin).
 
 ## Open questions
 
@@ -80,3 +82,5 @@ Bench available now: 4 modules in landscape, BOOT button. PCF8574 from 3 Dec, ri
 - Owner to validate: on-screen text in French ("Nouveau match ?") in an English repository.
 - Owner to validate: is a repeat guard set at compile time (`kRepeatGuardMs`) configurable enough?
 - The rear buttons give their feedback on the front of the display: can whoever presses them see it?
+- Interactions: for each button, what happens in terms of score or foul change, system state change, visual feedback and audio feedback?
+- Speaker: which sounds, on which events (a click on every press, others)?
