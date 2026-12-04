@@ -12,9 +12,21 @@ Firmware of an LED scoreboard for improv theatre matches (La Bulle Carrée). Dea
 - This file is maintained across sessions; the remaining work is tracked in its TODO section.
 - Every open question and every point still to validate lives in the last section, "Open questions", one line each, and nowhere else in this file.
 
+## Requirement-driven development
+
+`docs/specs/REQUIREMENTS.md` is the single source of truth for what the scoreboard does; `docs/specs/CLAUDE.md` rules how requirements are written. For every development or change the owner asks:
+
+1. Read the requirements and list, by ID, those the request touches.
+2. Tell the owner which requirements the request contradicts and which it departs from or extends.
+3. Propose the requirement update (added, modified, deleted) that makes the set match the request. A contradiction with an `Approved` or `Verified` requirement waits for the owner's answer before any code; anything else is written as `Draft` and implemented in the same iteration.
+4. Implement, with the test each touched requirement names as its verification.
+
+The work is done when every touched requirement is listed in the answer with its status and its verification result.
+
 ## Writing rules (documentation and comments)
 
 - One fact lives in one place. If the code or `platformio.ini` states it, do not restate it here or anywhere else.
+- What the scoreboard does lives in `docs/specs/REQUIREMENTS.md` and only there. This file holds only what `docs/` does not state: working rules, build commands, remaining work, open questions.
 - Describe only what exists now. No history, no "previously", no "no longer".
 - A sentence must settle a doubt the reader would otherwise have; otherwise delete it. Same for code.
 
@@ -22,7 +34,7 @@ Firmware of an LED scoreboard for improv theatre matches (La Bulle Carrée). Dea
 
 - `docs/HARDWARE.md`: every component, its ratings, wiring and the bench power-on order. Hardware facts live only there.
 - `docs/SOFTWARE.md`: language, toolchain and libraries, with their versions and the environment setup. Version facts live only there.
-- `docs/specs/`: specifications.
+- `docs/specs/`: the requirements and their writing rules (see above).
 
 ## Build
 
