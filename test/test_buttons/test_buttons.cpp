@@ -11,6 +11,8 @@ namespace {
 constexpr uint8_t kPointLeft = 1 << 0;
 constexpr uint8_t kUndo = 1 << 2;
 constexpr uint8_t kPointRight = 1 << 4;
+constexpr uint8_t kBrightness = 1 << 5;
+constexpr uint8_t kReset = 1 << 6;
 
 // Drives Buttons with a 10 ms polling clock and collects the events.
 struct Bench {
@@ -82,10 +84,9 @@ static void test_both_points_pressed_together() {
   expectEvent(b, 1, Command::PointRight, false);
 }
 
-static void test_short_undo_fires_on_release_and_repeats() {
+static void test_undo_fires_on_press_and_repeats_without_guard() {
   Bench b;
-  b.hold(kUndo, 300);
-  TEST_ASSERT_EQUAL(0, b.events.size());
+  b.hold(kUndo, 6000);
   b.hold(0, 100);
   b.press(kUndo);
   TEST_ASSERT_EQUAL(2, b.events.size());
@@ -93,22 +94,40 @@ static void test_short_undo_fires_on_release_and_repeats() {
   expectEvent(b, 1, Command::Undo, false);
 }
 
-static void test_undo_released_between_hold_and_reset_does_nothing() {
+static void test_brightness_fires_on_each_press() {
   Bench b;
-  b.hold(kUndo, 2500);
-  TEST_ASSERT_GREATER_THAN(kHoldMs, b.buttons.undoHeldMs(b.now));
-  b.hold(0, 100);
-  TEST_ASSERT_EQUAL(0, b.events.size());
-  TEST_ASSERT_EQUAL(0, b.buttons.undoHeldMs(b.now));
+  b.press(kBrightness);
+  b.press(kBrightness);
+  TEST_ASSERT_EQUAL(2, b.events.size());
+  expectEvent(b, 0, Command::Brightness, false);
+  expectEvent(b, 1, Command::Brightness, false);
 }
 
-static void test_undo_held_fires_reset_once() {
+static void test_reset_released_before_hold_does_nothing() {
   Bench b;
-  b.hold(kUndo, 6000);
-  TEST_ASSERT_EQUAL(0, b.buttons.undoHeldMs(b.now));
+  b.hold(kReset, 4500);
+  TEST_ASSERT_TRUE(b.buttons.resetPending());
+  TEST_ASSERT_UINT32_WITHIN(kDebounceMs + 10, 4500, b.buttons.resetHeldMs(b.now));
+  b.hold(0, 100);
+  TEST_ASSERT_EQUAL(0, b.events.size());
+  TEST_ASSERT_FALSE(b.buttons.resetPending());
+}
+
+static void test_reset_held_fires_once() {
+  Bench b;
+  b.hold(kReset, 12000);
+  TEST_ASSERT_FALSE(b.buttons.resetPending());
   b.hold(0, 100);
   TEST_ASSERT_EQUAL(1, b.events.size());
   expectEvent(b, 0, Command::Reset, false);
+}
+
+static void test_points_still_fire_while_reset_is_held() {
+  Bench b;
+  b.hold(kReset, 1000);
+  b.hold(kReset | kPointLeft, 100);
+  TEST_ASSERT_EQUAL(1, b.events.size());
+  expectEvent(b, 0, Command::PointLeft, false);
 }
 
 int main() {
@@ -118,8 +137,10 @@ int main() {
   RUN_TEST(test_repeat_on_same_button_is_ignored_within_guard);
   RUN_TEST(test_guard_does_not_block_other_buttons);
   RUN_TEST(test_both_points_pressed_together);
-  RUN_TEST(test_short_undo_fires_on_release_and_repeats);
-  RUN_TEST(test_undo_released_between_hold_and_reset_does_nothing);
-  RUN_TEST(test_undo_held_fires_reset_once);
+  RUN_TEST(test_undo_fires_on_press_and_repeats_without_guard);
+  RUN_TEST(test_brightness_fires_on_each_press);
+  RUN_TEST(test_reset_released_before_hold_does_nothing);
+  RUN_TEST(test_reset_held_fires_once);
+  RUN_TEST(test_points_still_fire_while_reset_is_held);
   return UNITY_END();
 }

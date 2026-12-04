@@ -4,10 +4,16 @@ namespace sb {
 
 namespace {
 
-constexpr size_t kUndo = static_cast<size_t>(Button::Undo);
+constexpr size_t kReset = static_cast<size_t>(Button::Reset);
 
-constexpr Command kCommands[kButtonCount] = {
-    Command::PointLeft, Command::FoulLeft, Command::Undo, Command::FoulRight, Command::PointRight,
+struct Press {
+  Command command;
+  bool guarded;  // Subject to the repeat guard.
+};
+// What a press does, per button; the reset button is handled apart.
+constexpr Press kPresses[kReset] = {
+    {Command::PointLeft, true}, {Command::FoulLeft, true},    {Command::Undo, false},
+    {Command::FoulRight, true}, {Command::PointRight, true}, {Command::Brightness, false},
 };
 
 }  // namespace
@@ -24,31 +30,26 @@ size_t Buttons::poll(uint8_t pressedMask, uint32_t nowMs, InputEvent* events) {
     const bool edge = s.raw != s.down && nowMs - s.rawSince >= kDebounceMs;
     if (edge) s.down = s.raw;
 
-    if (i == kUndo) {
+    if (i == kReset) {
       if (edge && s.down) {
-        undoDownAt_ = nowMs;
+        resetDownAt_ = nowMs;
         resetFired_ = false;
-      } else if (edge && !resetFired_ && nowMs - undoDownAt_ < kHoldMs) {
-        events[count++] = {Command::Undo, false};
-      } else if (s.down && !resetFired_ && nowMs - undoDownAt_ >= kResetMs) {
+      } else if (resetPending() && resetHeldMs(nowMs) >= kResetHoldMs) {
         resetFired_ = true;
         events[count++] = {Command::Reset, false};
       }
     } else if (edge && s.down) {
-      const bool ignored = s.accepted && nowMs - s.acceptedAt < kRepeatGuardMs;
+      const bool ignored = kPresses[i].guarded && s.accepted && nowMs - s.acceptedAt < kRepeatGuardMs;
       if (!ignored) {
         s.accepted = true;
         s.acceptedAt = nowMs;
       }
-      events[count++] = {kCommands[i], ignored};
+      events[count++] = {kPresses[i].command, ignored};
     }
   }
   return count;
 }
 
-uint32_t Buttons::undoHeldMs(uint32_t nowMs) const {
-  if (!states_[kUndo].down || resetFired_) return 0;
-  return nowMs - undoDownAt_;
-}
+bool Buttons::resetPending() const { return states_[kReset].down && !resetFired_; }
 
 }  // namespace sb

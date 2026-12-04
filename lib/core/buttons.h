@@ -6,18 +6,17 @@
 namespace sb {
 
 // Values are the PCF8574 pin numbers.
-enum class Button : uint8_t { PointLeft, FoulLeft, Undo, FoulRight, PointRight };
-constexpr size_t kButtonCount = 5;
+enum class Button : uint8_t { PointLeft, FoulLeft, Undo, FoulRight, PointRight, Brightness, Reset };
+constexpr size_t kButtonCount = 7;
 
-// What any input source (front buttons, serial console, remote) asks the scoreboard to do.
-enum class Command : uint8_t { PointLeft, PointRight, FoulLeft, FoulRight, Undo, Reset };
+// What any input source (buttons, serial console, remote) asks the scoreboard to do.
+enum class Command : uint8_t { PointLeft, PointRight, FoulLeft, FoulRight, Undo, Brightness, Reset };
 
 constexpr uint32_t kDebounceMs = 25;
 // A second press on the same point/foul button within this delay is ignored. 0 disables the guard.
 constexpr uint32_t kRepeatGuardMs = 1500;
-// Undo button: released before kHoldMs = undo; held until kResetMs = reset; in between = nothing.
-constexpr uint32_t kHoldMs = 1000;
-constexpr uint32_t kResetMs = 4000;
+// The reset button fires once held this long; released earlier, it does nothing.
+constexpr uint32_t kResetHoldMs = 5000;
 
 struct InputEvent {
   Command command;
@@ -30,8 +29,10 @@ class Buttons {
   // pressedMask: bit n set = Button n is down. Writes at most kButtonCount events, returns the count.
   size_t poll(uint8_t pressedMask, uint32_t nowMs, InputEvent* events);
 
-  // How long the undo button has been held, 0 when it is up or the reset has fired.
-  uint32_t undoHeldMs(uint32_t nowMs) const;
+  // True while the reset button is down and has not fired yet.
+  bool resetPending() const;
+  // How long the reset button has been held; meaningful while resetPending().
+  uint32_t resetHeldMs(uint32_t nowMs) const { return nowMs - resetDownAt_; }
 
  private:
   struct State {
@@ -42,7 +43,7 @@ class Buttons {
     uint32_t acceptedAt = 0;
   };
   State states_[kButtonCount];
-  uint32_t undoDownAt_ = 0;
+  uint32_t resetDownAt_ = 0;
   bool resetFired_ = false;
 };
 
