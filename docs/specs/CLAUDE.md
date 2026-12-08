@@ -65,5 +65,5 @@ When the left point button is pressed, the scoreboard shall add one point to the
 - Rationale: only when the reason is not obvious.
 ```
 
-- **Verification** is `test <function name>` (host unit test), `bench: <procedure and expected observation>` (on the hardware) or `inspection: <what to look at>`.
+- **Verification** is one or more, separated by `;`, of `test <function name>` (host unit test), `bench: <procedure and expected observation>` (on the hardware) or `inspection: <what to look at>`.
 - **Status** is `Draft` (written, awaiting the owner's validation), `Approved` (validated by the owner) or `Verified` (approved, implemented, and its verification passes). Only the owner moves a requirement out of `Draft`; editing the sentence of an `Approved` or `Verified` requirement returns it to `Draft`.

@@ -17,22 +17,313 @@ The single source of truth for what the scoreboard does. Writing rules: [`CLAUDE
 
 | Term | Meaning |
 |---|---|
+| Left, right | Sides as seen by the audience. |
+| Score | Each team's points and fouls. |
+| Command | A request issued by an input: point or foul for one team, undo, brightness, new match. |
+| Ignore | Discard a press or a command, leaving the match unchanged. |
+| Accepted | Said of a press or a command that no requirement ignores. |
+| Action | An accepted point or foul command, together with the penalty point it gave. |
+| History | The actions of the match, in order. |
+| Match | The score and its history. |
+| Press | The time a button is held down, from the moment INP-001 registers it. |
+| Expander | The I2C I/O expander the seven buttons are wired to; its pins and addresses are in `docs/HARDWARE.md`. |
+| Detected | Said of the expander once it has answered on the I2C bus. |
 
 ## MAT — Match
 
-Next ID: MAT-001
+Next ID: MAT-011
+
+### MAT-001
+
+When a point command is accepted for a team, the scoreboard shall add one point to that team.
+
+- Verification: test `test_points_and_fouls`
+- Status: Draft
+
+### MAT-002
+
+When a foul command is accepted for a team, the scoreboard shall add one foul to that team.
+
+- Verification: test `test_points_and_fouls`
+- Status: Draft
+
+### MAT-003
+
+When a team receives its third foul, the scoreboard shall set that team's fouls to 0.
+
+- Verification: test `test_third_foul_gives_opponent_a_point_and_clears_fouls`
+- Status: Draft
+
+### MAT-004
+
+While a team has fewer than 19 points, when the opposing team receives its third foul, the scoreboard shall add one point to that team.
+
+- Verification: test `test_third_foul_gives_opponent_a_point_and_clears_fouls`
+- Status: Draft
+
+### MAT-005
+
+While a team has 19 points, when a point command is received for that team, the scoreboard shall ignore it.
+
+- Verification: test `test_points_are_capped_and_capped_points_are_not_recorded`
+- Status: Draft
+- Rationale: the display has room for one narrow tens digit.
+
+### MAT-006
+
+While a team has 19 points, when the opposing team receives its third foul, the scoreboard shall leave that team's points at 19.
+
+- Verification: test `test_points_are_capped_and_capped_points_are_not_recorded`
+- Status: Draft
+
+### MAT-007
+
+When an undo command is accepted, the scoreboard shall restore the match as it stood before its latest action.
+
+- Verification: test `test_undo_walks_back_the_history`; test `test_undo_of_third_foul_reverts_foul_and_point_together`
+- Status: Draft
+
+### MAT-008
+
+While the history is empty, when an undo command is received, the scoreboard shall ignore it.
+
+- Verification: test `test_undo_walks_back_the_history`
+- Status: Draft
+
+### MAT-009
+
+While the history holds 255 actions, when a point or foul command is received, the scoreboard shall ignore it.
+
+- Verification: test `test_full_match_drops_actions`
+- Status: Draft
+- Rationale: bounds the stored match, far above a real one.
+
+### MAT-010
+
+When a new-match command is received, the scoreboard shall start a match with no points, no fouls and an empty history.
+
+- Verification: test `test_new_match_clears_score_and_history`
+- Status: Draft
 
 ## INP — Inputs
 
-Next ID: INP-001
+Next ID: INP-016
+
+### INP-001
+
+When a button's contact has stayed closed for 40 ms, the scoreboard shall register a press.
+
+- Verification: test `test_point_fires_on_press_once`
+- Status: Draft
+
+### INP-002
+
+If a button's contact closes for less than 25 ms, then the scoreboard shall register no press.
+
+- Verification: test `test_bounce_shorter_than_debounce_is_filtered`
+- Status: Draft
+
+### INP-003
+
+While a button is pressed, if its contact opens for less than 25 ms, then the scoreboard shall keep the same press going.
+
+- Verification: test `test_bounce_during_press_is_filtered`
+- Status: Draft
+
+### INP-004
+
+When a press on a point button is accepted, the scoreboard shall issue one point command for that button's team.
+
+- Verification: test `test_point_fires_on_press_once`
+- Status: Draft
+
+### INP-005
+
+When a press on a foul button is accepted, the scoreboard shall issue one foul command for that button's team.
+
+- Verification: test `test_foul_buttons_issue_foul_commands`
+- Status: Draft
+
+### INP-006
+
+When the undo button is pressed, the scoreboard shall issue one undo command.
+
+- Verification: test `test_undo_fires_on_press_and_repeats_without_guard`
+- Status: Draft
+
+### INP-007
+
+When the brightness button is pressed, the scoreboard shall issue one brightness command.
+
+- Verification: test `test_brightness_fires_on_each_press`
+- Status: Draft
+
+### INP-008
+
+When a press on the reset button has lasted 5 s, the scoreboard shall issue one new-match command.
+
+- Verification: test `test_reset_held_fires_once`
+- Status: Draft
+- Rationale: a long hold on a rear button protects the match from an accidental reset.
+
+### INP-009
+
+When the reset button is released before its press has lasted 5 s, the scoreboard shall leave the match unchanged.
+
+- Verification: test `test_reset_released_before_hold_does_nothing`
+- Status: Draft
+
+### INP-010
+
+If a point or foul button is pressed less than the repeat-guard delay after the latest accepted press of the same button, then the scoreboard shall ignore that press.
+
+- Verification: test `test_repeat_on_same_button_is_ignored_within_guard`
+- Status: Draft
+- Rationale: a double press on point or foul is a mistake; repeated undo and brightness presses are intended.
+
+### INP-011
+
+The scoreboard shall handle each button whatever the state of the other buttons.
+
+- Verification: test `test_both_points_pressed_together`; test `test_points_still_fire_while_reset_is_held`
+- Status: Draft
+
+### INP-012
+
+The scoreboard shall handle the controller board's BOOT button as the left point button.
+
+- Verification: bench: press BOOT, the left team gains one point
+- Status: Draft
+- Rationale: stands in for the front buttons on the bench.
+
+### INP-013
+
+When one of these characters is received on the serial console, the scoreboard shall issue its command: `q` point left, `a` foul left, `p` point right, `l` foul right, `u` undo, `b` brightness, `R` new match.
+
+- Verification: bench: send each character, observe its command's effect
+- Status: Draft
+
+### INP-014
+
+The repeat-guard delay shall be a build-time setting, 1.5 s by default, where 0 accepts every press.
+
+- Verification: inspection: `kRepeatGuardMs` in `lib/core/buttons.h`
+- Status: Draft
+
+### INP-015
+
+The scoreboard shall read each button on the expander pin that `docs/HARDWARE.md` assigns to it.
+
+- Verification: bench: press each button with the button test mode of SYS-012 enabled
+- Status: Draft
 
 ## DSP — Display
 
-Next ID: DSP-001
+Next ID: DSP-014
+
+### DSP-001
+
+While the new-match prompt is not shown, the scoreboard shall show the score screen.
+
+- Verification: bench: the score is visible at rest and after the reset button is released
+- Status: Draft
+
+### DSP-002
+
+The score screen shall show the left team's score in the left half of the display and the right team's in the right half.
+
+- Verification: inspection: `preview/score_*.bmp`
+- Status: Draft
+
+### DSP-003
+
+The score screen shall show each team's points as a decimal number without a leading zero.
+
+- Verification: inspection: `preview/score_*.bmp`
+- Status: Draft
+
+### DSP-004
+
+The score screen shall show each team's fouls as 3 circles, as many filled, from the top, as the team has fouls.
+
+- Verification: inspection: `preview/score_*.bmp`
+- Status: Draft
+
+### DSP-005
+
+When the score changes, the scoreboard shall show the new score within 100 ms.
+
+- Verification: bench: film a button press and the display at 120 frames/s or more
+- Status: Draft
+
+### DSP-006
+
+The display shall refresh at 120 Hz or more.
+
+- Verification: bench: `?` on the serial console
+- Status: Draft
+- Rationale: below that, the display flickers on camera.
+
+### DSP-007
+
+When a brightness command is received, the scoreboard shall set the display to the next brightness level of the cycle 25 % → 50 % → 75 % → 25 % of the panel's maximum.
+
+- Verification: bench: four presses on brightness show three distinct levels, then the first again
+- Status: Draft
+- Rationale: no 100 % level, to bound the current drawn and the glare.
+
+### DSP-008
+
+The scoreboard shall show the brightness gauge on the score screen until 1 s ± 0.1 s after the latest brightness command.
+
+- Verification: bench: time the gauge after one press, and after two presses 0.5 s apart
+- Status: Draft
+
+### DSP-009
+
+The brightness gauge shall show 3 segments, as many filled as the rank of the brightness level in its cycle.
+
+- Verification: inspection: `preview/brightness_*.bmp`
+- Status: Draft
+
+### DSP-010
+
+While the brightness gauge is shown, the score screen shall keep both teams' scores entirely visible.
+
+- Verification: inspection: `preview/brightness_*.bmp`
+- Status: Draft
+
+### DSP-011
+
+While the reset button is pressed and its press has not yet issued a new-match command, the scoreboard shall show the new-match prompt in place of the score screen.
+
+- Verification: bench: hold the reset button for 3 s, release, hold again for 6 s
+- Status: Draft
+
+### DSP-012
+
+The new-match prompt shall show the text "Nouveau match ?".
+
+- Verification: inspection: `preview/reset_prompt.bmp`
+- Status: Draft
+
+### DSP-013
+
+The new-match prompt shall show a progress bar filled in proportion to the duration of the reset button's press, full at 5 s.
+
+- Verification: bench: the bar is half full after 2.5 s of hold
+- Status: Draft
 
 ## ANI — Animations
 
-Next ID: ANI-001
+Next ID: ANI-002
+
+### ANI-001
+
+While an animation plays, the scoreboard shall handle every press as it does at rest.
+
+- Verification: bench: press point twice during one animation, the score gains two points at once
+- Status: Draft
 
 ## SND — Sound
 
@@ -40,8 +331,135 @@ Next ID: SND-001
 
 ## PER — Persistence
 
-Next ID: PER-001
+Next ID: PER-007
+
+### PER-001
+
+When powered on, the scoreboard shall restore the match as it stood at power-off.
+
+- Verification: test `test_persisted_image_restores_score_and_history`; bench: cut the power mid-match, power on, undo once
+- Status: Draft
+
+### PER-002
+
+If the power is lost while a command is being handled, then at the next power-on the scoreboard shall restore the match as it stood either before or after that command.
+
+- Verification: inspection: `src/storage.cpp` stores the match in one atomic write
+- Status: Draft
+
+### PER-003
+
+If the stored history contains an invalid action, then the scoreboard shall restore the actions that precede it.
+
+- Verification: test `test_load_stops_at_corrupted_byte`
+- Status: Draft
+
+### PER-004
+
+If no history is stored, then the scoreboard shall start a match with no points, no fouls and an empty history.
+
+- Verification: bench: power on after erasing the flash
+- Status: Draft
+
+### PER-005
+
+When powered on, the scoreboard shall restore the brightness level in use at power-off.
+
+- Verification: bench: set 75 %, cut the power, power on
+- Status: Draft
+
+### PER-006
+
+If no valid brightness level is stored, then the scoreboard shall use the 25 % level.
+
+- Verification: bench: power on after erasing the flash
+- Status: Draft
 
 ## SYS — System
 
-Next ID: SYS-001
+Next ID: SYS-013
+
+### SYS-001
+
+When powered on, the scoreboard shall show the score screen within 1 s.
+
+- Verification: bench: boot message on the serial console
+- Status: Draft
+
+### SYS-002
+
+If its firmware stalls, then the scoreboard shall restart on its own.
+
+- Verification: inspection: `setup()` in `src/main.cpp` enables the loop watchdog
+- Status: Draft
+
+### SYS-003
+
+If the display cannot start, then the scoreboard shall report it on the serial console.
+
+- Verification: inspection: `setup()` in `src/main.cpp`
+- Status: Draft
+
+### SYS-004
+
+When `?` is received on the serial console, the scoreboard shall print the display's refresh rate, the number of actions in the history and the brightness level.
+
+- Verification: bench: send `?`
+- Status: Draft
+
+### SYS-005
+
+When powered on, the scoreboard shall print on the serial console every I2C address that answers.
+
+- Verification: bench: read the boot messages
+- Status: Draft
+
+### SYS-006
+
+If no expander answers at its default address and at least one answers at another address of its range, then the scoreboard shall use the lowest of these.
+
+- Verification: bench: move an address jumper, the buttons still work
+- Status: Draft
+
+### SYS-007
+
+When it uses the expander at another address than the default one, the scoreboard shall print that address on the serial console.
+
+- Verification: bench: move an address jumper, read the boot messages
+- Status: Draft
+
+### SYS-008
+
+While the expander is not detected, the scoreboard shall keep handling the BOOT button and the serial console.
+
+- Verification: bench: unplug the expander, power on, press BOOT
+- Status: Draft
+
+### SYS-009
+
+If the expander is not detected at power-on, then the scoreboard shall report it on the serial console.
+
+- Verification: bench: unplug the expander, read the boot messages
+- Status: Draft
+
+### SYS-010
+
+While the expander is not detected, the scoreboard shall try to detect it every 2 s ± 0.2 s.
+
+- Verification: bench: power on without the expander, plug it, the buttons work within 3 s
+- Status: Draft
+
+### SYS-011
+
+When a press is registered, the scoreboard shall print the button's name and its input pin on the serial console.
+
+- Verification: bench: press each button, read the serial console
+- Status: Draft
+
+### SYS-012
+
+Where the button test mode is enabled at build time, the scoreboard shall show on the display the name of the latest pressed button.
+
+- Verification: bench: build with the mode enabled, press each button
+- Status: Draft
+- Rationale: checks the wiring on the assembled panel.

@@ -49,21 +49,16 @@ PlatformIO runs from `.venv`.
 
 ## Decisions
 
-- Score capped at 19, centred in its zone (the units digit moves when the tens digit appears).
-- Reset erases the match; nothing is archived.
-- The third-foul penalty point cannot be disabled.
-- The repeat guard applies to point and foul buttons only: repeated undo presses walk back the history.
-- Reset has its own rear button, held to confirm; undo is a short press only.
-- Brightness never reaches 100 %; the level is kept in flash.
+- The score is centred in its zone: the units digit moves when the tens digit appears.
 - A remote control box will double the front buttons: one input can be held by two buttons at once.
 - PSRAM stays uninitialised (no `BOARD_HAS_PSRAM`): nothing needs it and its boot-time init delays the first frame.
 
 ## TODO
 
-Bench available now: 4 modules in landscape, BOOT button. I2C expander from 3 Dec, ribbons and buttons from 5 Dec.
+Bench available now: 4 modules in landscape, BOOT button, I2C expander and the 7 buttons wired.
 
 1. **First flash**: display driver, storage, serial console and BOOT button have never run on hardware; settle the "first flash" questions.
-2. **I2C expander**: read the 7 buttons (until then only BOOT and the serial console drive the scoreboard). I2C scan at boot, clear serial message when absent, degraded mode without it. Its header pins are strapping pins: read the VDD_SPI eFuses (`espefuse summary`) before wiring.
+2. **I2C expander**: read the 7 buttons through it (INP-015, SYS-005 to SYS-012); the button order of `lib/core/buttons.h` differs from the wiring. Until then only BOOT and the serial console drive the scoreboard. Read the VDD_SPI eFuses (`espefuse summary`) before the first power-on with the expander wired.
 3. **Portrait calibration** (5 Dec): test pattern per module (marked corner, arrow, module number); rotations are recorded in `kRotations` (`src/display.cpp`).
 4. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
 5. Extensions not to block: more modules.
@@ -82,12 +77,17 @@ Bench available now: 4 modules in landscape, BOOT button. I2C expander from 3 De
 - I2C expander: does the board still boot with it wired on the strapping pins?
 - Portrait: which rotation does each module need?
 - Portrait: why does the frame's vertical edge show on the wrong side on modules 1 and 4 in landscape?
+- Owner to validate: every `Draft` requirement of `docs/specs/REQUIREMENTS.md`.
+- Owner to validate: the 100 ms display response time of DSP-005, a value the code does not state.
 - Owner to validate: digit style, once assembled.
 - Owner to validate: reset prompt (`preview/reset_prompt.bmp`) and brightness gauge (`preview/brightness_*.bmp`).
 - Owner to validate: on-screen text in French ("Nouveau match ?") in an English repository.
-- Owner to validate: is a repeat guard set at compile time (`kRepeatGuardMs`) configurable enough?
 - The rear buttons give their feedback on the front of the display: can whoever presses them see it?
 - Interactions: for each button, what happens in terms of score or foul change, system state change, visual feedback and audio feedback?
 - Speaker: which sounds, on which events (a click on every press, others)?
 - Hardware: which exact references (and product pages) for the LED modules, buttons, mains inlet and USB-C adapter?
 - Hardware: how many terminals per button, and is there a fuse (rating) on the mains inlet?
+- Ignored repeat press: where, how and for how long does the discreet blink show?
+- Animations: what does each one show and last, the new-match one included, and how much does a press speed up the one playing?
+- Expander: what should happen when it stops answering after it was detected?
+- Button test mode: do presses still change the match?

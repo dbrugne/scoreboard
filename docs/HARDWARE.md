@@ -10,8 +10,8 @@ Every hardware fact of the scoreboard lives here. A component without a link has
 | LED module | 4 | Outdoor P5, HUB75, ICN2038S driver | 64×32 px, 320×160 mm, 1/8 scan | |
 | Power supply | 1 | Mean Well LRS-200-5 | 5 V / 40 A (200 W), set to 5.03 V | [digikey.ca](https://www.digikey.ca/en/products/detail/mean-well-usa-inc/LRS-200-5/7705029) |
 | I2C expander | 1 | PCF8574 module | 8 quasi-bidirectional I/O | [ti.com](https://www.ti.com/product/PCF8574) |
-| Push button | 7 | Momentary, dry contact | | |
-| Pull-up resistor | 7 | 4.7 kΩ | | |
+| Push button | 7 | Momentary, dry contact: 2 green, 2 yellow, 1 white, 1 black, 1 red | | |
+| Pull-up resistor | 7 | 1 kΩ | | |
 | Speaker | 1 | Supplied with the controller board | | |
 | HUB75 ribbon | 3 | 16-pin IDC, 30 cm | | |
 | Module power cable | 2 | Factory Y cable | | |
@@ -44,13 +44,33 @@ Power-on order on the bench: mains first, then USB. Power-off: USB first, then m
 
 ## Buttons
 
-- Each button sits between an expander pin and GND (active low), with a pull-up resistor to 3V3 on P0–P6; P7 is free.
-- Front: point = green, foul = yellow, undo = white (centre). Rear: brightness and reset, black.
-- Pin assignment: `lib/core/buttons.h`.
-- A remote control box will wire its buttons in parallel with the front ones on P0–P4.
+Each button sits between its expander pin and GND (active low: bit at 0 = pressed), with a pull-up resistor from the pin to VCC (3V3).
+
+| Expander pin | Button | Colour | Location |
+|---|---|---|---|
+| P0 | Foul left | Yellow | Front, 1st from the left |
+| P1 | Point left | Green | Front, 2nd |
+| P2 | Undo | White | Front, centre |
+| P3 | Point right | Green | Front, 4th |
+| P4 | Foul right | Yellow | Front, 5th |
+| P5 | Brightness | Black | Rear panel |
+| P6 | Reset | Red | Rear panel |
+| P7 | Unused | | |
+| INT | Not connected: the buttons are read by polling | | |
+
+Left and right are as seen from the front. A remote control box will wire its buttons in parallel with the front ones on P0–P4.
 
 ## I2C expander
 
-- Wired on the board's extension header.
-- Expected address 0x20 (A0–A2 jumpers at default).
-- Fallback if the board does not boot with it wired: remove the module's pull-ups, enable the ESP32's internal ones after boot, run the bus at 100 kHz.
+| Board extension header | Expander input connector |
+|---|---|
+| GND | GND |
+| 3V3 | VCC |
+| IO45 | SDA |
+| IO46 | SCL |
+
+- Address 0x20 (A0–A2 jumpers at default); the jumpers allow 0x20 to 0x27.
+- Bus speed: 100 kHz.
+- Writing 0xFF to the expander turns all its pins into inputs.
+- IO45 and IO46 are strapping pins: the firmware drives nothing on them before it starts the I2C bus.
+- Fallback if the board does not boot with the expander wired: remove the module's pull-ups and enable the ESP32's internal ones after boot.
