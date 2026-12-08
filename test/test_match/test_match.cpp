@@ -47,6 +47,15 @@ static void test_undo_walks_back_the_history() {
   expectScore(m, 0, 0, 0, 0);
 }
 
+static void test_new_match_clears_score_and_history() {
+  Match m;
+  m.apply(Action::PointLeft);
+  m.apply(Action::FoulRight);
+  m.reset();
+  expectScore(m, 0, 0, 0, 0);
+  TEST_ASSERT_FALSE(m.undo());
+}
+
 static void test_points_are_capped_and_capped_points_are_not_recorded() {
   Match m;
   for (int i = 0; i < kMaxPoints; i++) TEST_ASSERT_TRUE(m.apply(Action::PointLeft));
@@ -88,6 +97,7 @@ int main() {
   RUN_TEST(test_third_foul_gives_opponent_a_point_and_clears_fouls);
   RUN_TEST(test_undo_of_third_foul_reverts_foul_and_point_together);
   RUN_TEST(test_undo_walks_back_the_history);
+  RUN_TEST(test_new_match_clears_score_and_history);
   RUN_TEST(test_points_are_capped_and_capped_points_are_not_recorded);
   RUN_TEST(test_full_match_drops_actions);
   RUN_TEST(test_persisted_image_restores_score_and_history);

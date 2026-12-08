@@ -9,7 +9,9 @@ using namespace sb;
 namespace {
 
 constexpr uint8_t kPointLeft = 1 << 0;
+constexpr uint8_t kFoulLeft = 1 << 1;
 constexpr uint8_t kUndo = 1 << 2;
+constexpr uint8_t kFoulRight = 1 << 3;
 constexpr uint8_t kPointRight = 1 << 4;
 constexpr uint8_t kBrightness = 1 << 5;
 constexpr uint8_t kReset = 1 << 6;
@@ -56,6 +58,23 @@ static void test_bounce_shorter_than_debounce_is_filtered() {
   b.hold(kPointLeft, 20);
   b.hold(0, 100);
   TEST_ASSERT_EQUAL(0, b.events.size());
+}
+
+static void test_bounce_during_press_is_filtered() {
+  Bench b;
+  b.hold(kPointLeft, 100);
+  b.hold(0, 20);
+  b.hold(kPointLeft, 100);
+  TEST_ASSERT_EQUAL(1, b.events.size());
+}
+
+static void test_foul_buttons_issue_foul_commands() {
+  Bench b;
+  b.press(kFoulLeft);
+  b.press(kFoulRight);
+  TEST_ASSERT_EQUAL(2, b.events.size());
+  expectEvent(b, 0, Command::FoulLeft, false);
+  expectEvent(b, 1, Command::FoulRight, false);
 }
 
 static void test_repeat_on_same_button_is_ignored_within_guard() {
@@ -134,6 +153,8 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_point_fires_on_press_once);
   RUN_TEST(test_bounce_shorter_than_debounce_is_filtered);
+  RUN_TEST(test_bounce_during_press_is_filtered);
+  RUN_TEST(test_foul_buttons_issue_foul_commands);
   RUN_TEST(test_repeat_on_same_button_is_ignored_within_guard);
   RUN_TEST(test_guard_does_not_block_other_buttons);
   RUN_TEST(test_both_points_pressed_together);
