@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+#include "animations.h"
 #include "audio.h"
 #include "brightness.h"
 #include "buttons.h"
@@ -34,12 +35,19 @@ uint32_t refusedSince = 0;
 bool splashOn = true;
 uint32_t splashSince = 0;
 
-enum class Screen { Splash, Score, Gauge, ResetPrompt };
+bool animationOn = false;
+uint32_t animationSince = 0;
+uint32_t animationMs = 0;
+// The slowest frame since the last '?' on the serial console: drawing plus sending to the display.
+uint32_t slowestFrameMs = 0;
+
+enum class Screen { Splash, Score, Gauge, ResetPrompt, Animation };
 Screen shownScreen = Screen::Splash;
 
 Screen currentScreen() {
   if (splashOn) return Screen::Splash;
   if (buttons.resetPending()) return Screen::ResetPrompt;
+  if (animationOn) return Screen::Animation;
   return gaugeOn ? Screen::Gauge : Screen::Score;
 }
 
@@ -49,20 +57,53 @@ void render(uint32_t now) {
     sb::drawSplash(canvas, now - splashSince);
   } else if (shownScreen == Screen::ResetPrompt) {
     sb::drawResetPrompt(canvas, buttons.resetHeldMs(now), sb::kResetHoldMs);
+  } else if (shownScreen == Screen::Animation) {
+    sb::drawAnimation(canvas, now - animationSince);
+    if (gaugeOn) sb::drawBrightnessGauge(canvas, brightnessLevel);
   } else {
     sb::drawScore(canvas, match.score(), refusedPart, refusedTeam);
     if (shownScreen == Screen::Gauge) sb::drawBrightnessGauge(canvas, brightnessLevel);
   }
   display::show(canvas);
+  if (shownScreen == Screen::Animation) slowestFrameMs = max<uint32_t>(slowestFrameMs, millis() - now);
+}
+
+// Starts the animation of an accepted point or foul, drawn at random among those of its kind.
+void animate(sb::Action action, const sb::Score& before, uint32_t now) {
+  sb::AnimationKind kind;
+  sb::Team team;
+  if (!sb::animationFor(action, before, match.score(), kind, team)) return;
+  // Never the one of that kind played last.
+  static size_t last[2] = {SIZE_MAX, SIZE_MAX};
+  size_t& previous = last[static_cast<size_t>(kind)];
+  size_t index;
+  do {
+    index = esp_random() % sb::animationCount(kind);
+  } while (index == previous);
+  previous = index;
+  sb::startAnimation(kind, index, team, before, match.score());
+  animationOn = true;
+  animationSince = now;
+  animationMs = sb::animationInfo(kind, index).durationMs;
+  Serial.printf("Animation %s %s\n", sb::animationInfo(kind, index).id, sb::animationInfo(kind, index).name);
+}
+
+bool applyAction(sb::Action action, uint32_t now) {
+  const sb::Score before = match.score();
+  if (!match.apply(action)) return false;
+  animate(action, before, now);
+  return true;
 }
 
 void run(sb::Command command, uint32_t now) {
   bool changed = false;
+  // A command that changes the score ends the animation playing; a point or a foul starts its own.
+  if (command != sb::Command::Brightness) animationOn = false;
   switch (command) {
-    case sb::Command::PointLeft: changed = match.apply(sb::Action::PointLeft); break;
-    case sb::Command::PointRight: changed = match.apply(sb::Action::PointRight); break;
-    case sb::Command::FoulLeft: changed = match.apply(sb::Action::FoulLeft); break;
-    case sb::Command::FoulRight: changed = match.apply(sb::Action::FoulRight); break;
+    case sb::Command::PointLeft: changed = applyAction(sb::Action::PointLeft, now); break;
+    case sb::Command::PointRight: changed = applyAction(sb::Action::PointRight, now); break;
+    case sb::Command::FoulLeft: changed = applyAction(sb::Action::FoulLeft, now); break;
+    case sb::Command::FoulRight: changed = applyAction(sb::Action::FoulRight, now); break;
     case sb::Command::Undo: changed = match.undo(); break;
     case sb::Command::Reset:
       changed = match.size() > 0;
@@ -94,8 +135,9 @@ void pollSerial(uint32_t now) {
       case 'b': run(sb::Command::Brightness, now); break;
       case 'R': run(sb::Command::Reset, now); break;
       case '?':
-        Serial.printf("refresh %d Hz, %u actions, brightness %u %%\n", display::refreshRateHz(),
-                      (unsigned)match.size(), sb::kBrightnessPercents[brightnessLevel]);
+        Serial.printf("refresh %d Hz, %u actions, brightness %u %%, slowest animation frame %lu ms\n", display::refreshRateHz(),
+                      (unsigned)match.size(), sb::kBrightnessPercents[brightnessLevel], static_cast<unsigned long>(slowestFrameMs));
+        slowestFrameMs = 0;
         Serial.println("q/a: point/foul left, p/l: point/foul right, u: undo, b: brightness, R: reset");
         break;
     }
@@ -104,6 +146,8 @@ void pollSerial(uint32_t now) {
 
 // An ignored press shows no-entry signs, on its team's side, in place of what it would have changed.
 void refuse(sb::Command command, uint32_t now) {
+  // An animation is not interrupted for a refusal.
+  if (animationOn) return;
   switch (command) {
     case sb::Command::PointLeft: refusedPart = sb::ScorePart::Points; refusedTeam = sb::Team::Left; break;
     case sb::Command::PointRight: refusedPart = sb::ScorePart::Points; refusedTeam = sb::Team::Right; break;
@@ -201,12 +245,14 @@ void loop() {
   pollButtons(now);
   pollSerial(now);
   if (splashOn && now - splashSince >= sb::kSplashMs) splashOn = false;
+  if (animationOn && now - animationSince >= animationMs) animationOn = false;
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
   if (refusedPart != sb::ScorePart::None && now - refusedSince >= kRefusalMs) {
     refusedPart = sb::ScorePart::None;
     render(now);
   }
-  // The splash and the reset prompt's bar move at every poll; the other screens change only with a command.
+  // The splash, the reset prompt's bar and the animations move at every poll; the other screens change only with a command.
   const Screen screen = currentScreen();
-  if (screen != shownScreen || screen == Screen::ResetPrompt || screen == Screen::Splash) render(now);
+  const bool moving = screen != Screen::Score && screen != Screen::Gauge;
+  if (screen != shownScreen || moving) render(now);
 }

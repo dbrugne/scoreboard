@@ -64,6 +64,12 @@ void drawNoEntry(Canvas& canvas, int x, int y, int diameter) {
 
 }  // namespace
 
+Rect scoreZone(Team team) { return {kZones[static_cast<int>(team)].score, kTop, kScoreZoneWidth, kDigitHeight}; }
+
+Rect foulCircle(Team team, int index) {
+  return {kZones[static_cast<int>(team)].fouls, kTop + index * kFoulPitch, kFoulDiameter, kFoulDiameter};
+}
+
 void drawScore(Canvas& canvas, const Score& score, ScorePart refused, Team refusedTeam) {
   canvas.fill(0);
   for (Team team : {Team::Left, Team::Right}) {

@@ -25,6 +25,7 @@ The single source of truth for what the scoreboard does. Writing rules: [`CLAUDE
 | Action | An accepted point or foul command, together with the penalty point it gave. |
 | History | The actions of the match, in order. |
 | Match | The score and its history. |
+| Animation | One entry of the animation table of the ANI section, played between the score screen before a point or a foul and the score screen after it. |
 | Press | The time a button is held down, from the moment INP-001 registers it. |
 | Expander | The I2C I/O expander the seven buttons are wired to; its pins and addresses are in `docs/HARDWARE.md`. |
 | Detected | Said of the expander once it has answered on the I2C bus. |
@@ -243,7 +244,7 @@ The score screen shall show each team's fouls as 3 circles, as many filled, from
 
 ### DSP-005
 
-When the score changes, the scoreboard shall show the new score within 100 ms.
+When the score changes and neither ANI-004 nor ANI-005 calls for an animation, the scoreboard shall show the new score within 100 ms.
 
 - Verification: bench: film a button press and the display at 120 frames/s or more
 - Status: Draft
@@ -315,7 +316,7 @@ When the new-match command is issued, the scoreboard shall show the splash image
 
 ### DSP-014
 
-When a press on a point button is ignored, the scoreboard shall show a no-entry sign in place of that team's score for 400 ms ± 20 ms.
+While no animation plays, when a press on a point button is ignored, the scoreboard shall show a no-entry sign in place of that team's score for 400 ms ± 20 ms.
 
 - Verification: inspection: `preview/ignored_point_left.bmp`; bench: press a point button twice within the repeat guard
 - Status: Draft
@@ -323,14 +324,41 @@ When a press on a point button is ignored, the scoreboard shall show a no-entry 
 
 ### DSP-015
 
-When a press on a foul button is ignored, the scoreboard shall show a no-entry sign in place of each of that team's foul circles for 400 ms ± 20 ms.
+While no animation plays, when a press on a foul button is ignored, the scoreboard shall show a no-entry sign in place of each of that team's foul circles for 400 ms ± 20 ms.
 
 - Verification: inspection: `preview/ignored_foul_right.bmp`; bench: press a foul button twice within the repeat guard
 - Status: Draft
 
 ## ANI — Animations
 
-Next ID: ANI-004
+Next ID: ANI-012
+
+Animation table. Each entry is described for the left team; `python3 tools/make_animations.py` renders them all to `preview/animations/index.html`.
+
+| ID | Kind | What it shows | Duration |
+|---|---|---|---|
+| P01 | Point | The score shakes harder and harder, explodes into sparks, the new score pops up. | 1.65 s |
+| P02 | Point | A pump shotgun comes in from the team's edge of the display, in front of everything, and blows the other team's score to pieces; the pieces come back together. | 1.8 s |
+| P03 | Point | A boxing glove on a spring comes in from the team's edge of the display and knocks the other team's score away; it wobbles back. | 1.45 s |
+| P04 | Point | A block falls on the other team's score and flattens it; the score springs back. | 1.7 s |
+| P05 | Point | The score spins like a slot machine reel and stops on the new score. | 1.25 s |
+| P06 | Point | The new score falls from the top, pushes the old one out and bounces. | 1.0 s |
+| P07 | Point | The old score lifts off like a rocket; the new one rises from the bottom. | 1.5 s |
+| P08 | Point | The old score melts column by column; the new one pours in from the top. | 1.4 s |
+| P09 | Point | The score glitches: shifted rows, split colours. | 0.9 s |
+| P10 | Point | A laser cuts the other team's score in two; the halves slide apart and join again. | 1.5 s |
+| P11 | Point | Five fireworks burst over the display. | 2.05 s |
+| P12 | Point | The score turns over like a card. | 0.7 s |
+| P13 | Point | The score swells, turns pink and bursts into confetti. | 1.5 s |
+| P14 | Point | Lightning strikes the other team's score, which stays charred for a moment. | 1.4 s |
+| F01 | Foul | The circle fills and sends out rings. | 0.9 s |
+| F02 | Foul | A yellow card pops up over the team's score, then shrinks into the circle. | 1.3 s |
+| F03 | Foul | The filled circle falls from the top like a stamp; the picture shakes. | 0.8 s |
+| F04 | Foul | The circle fills with liquid poured from the top. | 0.95 s |
+| F05 | Foul | The circle spins like a coin and lands filled. | 1.1 s |
+| F06 | Foul | A tomato flies across the display and splats on the circle. | 1.1 s |
+| F07 | Foul | The team's score turns red and shakes with anger. | 1.0 s |
+| F08 | Foul | A mallet comes down on the circle. | 1.05 s |
 
 ### ANI-001
 
@@ -351,6 +379,63 @@ When the splash image appears, the scoreboard shall grow it from the centre of t
 While the splash image is shown at its full size, the scoreboard shall show yellow and white sparkles, one pixel each, on dark pixels all over the display, each lit for 160 ms ± 20 ms.
 
 - Verification: inspection: `preview/splash_2000.bmp`; bench: watch the splash at power-on
+- Status: Draft
+
+### ANI-004
+
+When a team gains a point, by a point command or by a penalty, the scoreboard shall play one point animation of the animation table.
+
+- Verification: test `test_point_calls_for_a_point_animation`; test `test_third_foul_calls_for_the_opponents_point_animation`; test `test_third_foul_without_penalty_point_calls_for_no_animation`; bench: press a point button
+- Status: Draft
+
+### ANI-005
+
+When a foul command fills one of a team's foul circles, the scoreboard shall play one foul animation of the animation table on that circle.
+
+- Verification: test `test_foul_calls_for_a_foul_animation`; bench: press a foul button
+- Status: Draft
+
+### ANI-006
+
+When an animation is to be played, the scoreboard shall choose it at random among those of its kind, the one of that kind played last excepted.
+
+- Verification: bench: press a point button ten times while the serial console names each animation, no name comes twice in a row
+- Status: Draft
+
+### ANI-007
+
+The scoreboard shall play each animation for the duration the animation table gives ± 50 ms, then show the score screen.
+
+- Verification: test `test_every_animation_ends_on_the_new_score`; bench: film an animation and time it
+- Status: Draft
+
+### ANI-008
+
+The scoreboard shall draw each animation of the right team as the mirror image of the left team's, the digits keeping their reading direction.
+
+- Verification: test `test_every_animation_ends_on_the_new_score`; inspection: the page rendered by `python3 tools/make_animations.py right`
+- Status: Draft
+
+### ANI-009
+
+While an animation plays, when a command other than brightness is accepted, the scoreboard shall end that animation within 100 ms.
+
+- Verification: bench: press the undo button during an animation, the score screen shows at once
+- Status: Draft
+- Rationale: the score shown never lags behind the referee; a point or a foul then starts its own animation.
+
+### ANI-010
+
+While an animation plays, when a press is ignored, the scoreboard shall keep playing the animation.
+
+- Verification: bench: press the same point button twice within the repeat guard, the animation plays to its end without a no-entry sign
+- Status: Draft
+
+### ANI-011
+
+While an animation plays, the scoreboard shall draw a new picture at least 20 times per second.
+
+- Verification: bench: play every animation, then send `?` on the serial console, the slowest animation frame reported is 50 ms or less
 - Status: Draft
 
 ## SND — Sound
