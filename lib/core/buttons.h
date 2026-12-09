@@ -18,8 +18,9 @@ enum class Command : uint8_t { PointLeft, PointRight, FoulLeft, FoulRight, Undo,
 constexpr uint32_t kDebounceMs = 25;
 // A second press on the same point/foul button within this delay is ignored. 0 disables the guard.
 constexpr uint32_t kRepeatGuardMs = 500;
-// The reset button fires once held this long; released earlier, it does nothing.
-constexpr uint32_t kResetHoldMs = 5000;
+// The reset button fires once held this long; released earlier, it does nothing. The length of
+// the reset recording, which plays during the hold.
+constexpr uint32_t kResetHoldMs = 1700;
 
 struct InputEvent {
   Command command;

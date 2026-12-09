@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+#include "audio.h"
 #include "brightness.h"
 #include "buttons.h"
 #include "display.h"
@@ -11,6 +12,8 @@ namespace {
 
 constexpr uint32_t kPollMs = 10;
 constexpr uint32_t kDetectMs = 2000;  // Between two searches for a missing expander.
+constexpr uint16_t kPressToneHz = 880;
+constexpr uint16_t kPressToneMs = 300;
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
 sb::Match match;
@@ -84,6 +87,29 @@ void pollSerial(uint32_t now) {
   }
 }
 
+// The recording of that event, else the tone.
+void playSound(const char* event) {
+  const sounds::Sound* sound = sounds::find(event);
+  if (sound) {
+    audio::play(*sound);
+  } else {
+    audio::tone(kPressToneHz, kPressToneMs);
+  }
+}
+
+// The sound of an accepted press. Reset has none: its recording plays during the hold.
+void acknowledge(sb::Command command) {
+  switch (command) {
+    case sb::Command::PointLeft:
+    case sb::Command::PointRight: playSound("point"); break;
+    case sb::Command::FoulLeft:
+    case sb::Command::FoulRight: playSound("foul"); break;
+    case sb::Command::Undo: playSound("undo"); break;
+    case sb::Command::Brightness: playSound("brightness"); break;
+    case sb::Command::Reset: break;
+  }
+}
+
 void pollButtons(uint32_t now) {
   static uint32_t lastDetect = 0;
   if (!expander::detected() && now - lastDetect >= kDetectMs) {
@@ -101,9 +127,19 @@ void pollButtons(uint32_t now) {
       Serial.printf("%s pressed (P%u)\n", sb::buttonName(static_cast<sb::Button>(pin)), static_cast<unsigned>(pin));
     }
   }
+  bool resetFired = false;
   for (size_t i = 0; i < count; i++) {
-    if (!events[i].ignored) run(events[i].command, now);
+    if (events[i].ignored) continue;
+    run(events[i].command, now);
+    acknowledge(events[i].command);
+    if (events[i].command == sb::Command::Reset) resetFired = true;
   }
+  // The reset recording plays for as long as the hold lasts.
+  static bool resetWasPending = false;
+  const bool resetPending = buttons.resetPending();
+  if (resetPending && !resetWasPending) playSound("reset");
+  if (!resetPending && resetWasPending && !resetFired) audio::stop();
+  resetWasPending = resetPending;
 }
 
 }  // namespace
@@ -124,6 +160,7 @@ void setup() {
   Serial.printf("Score shown %lu ms after boot\n", millis());
   expander::begin();
   expander::detect();
+  audio::begin();
 }
 
 void loop() {

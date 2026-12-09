@@ -160,7 +160,7 @@ When the brightness button is pressed, the scoreboard shall issue one brightness
 
 ### INP-008
 
-When a press on the reset button has lasted 5 s, the scoreboard shall issue one new-match command.
+When a press on the reset button has lasted 1.7 s, the scoreboard shall issue one new-match command.
 
 - Verification: test `test_reset_held_fires_once`
 - Status: Draft
@@ -168,7 +168,7 @@ When a press on the reset button has lasted 5 s, the scoreboard shall issue one 
 
 ### INP-009
 
-When the reset button is released before its press has lasted 5 s, the scoreboard shall leave the match unchanged.
+When the reset button is released before its press has lasted 1.7 s, the scoreboard shall leave the match unchanged.
 
 - Verification: test `test_reset_released_before_hold_does_nothing`
 - Status: Draft
@@ -301,9 +301,9 @@ The new-match prompt shall show the text "Nouveau match ?".
 
 ### DSP-013
 
-The new-match prompt shall show a progress bar filled in proportion to the duration of the reset button's press, full at 5 s.
+The new-match prompt shall show a progress bar filled in proportion to the duration of the reset button's press, full at 1.7 s.
 
-- Verification: bench: the bar is half full after 2.5 s of hold
+- Verification: bench: the bar fills over the length of the reset recording
 - Status: Draft
 
 ## ANI — Animations
@@ -319,7 +319,51 @@ While an animation plays, the scoreboard shall handle every press as it does at 
 
 ## SND — Sound
 
-Next ID: SND-001
+Next ID: SND-007
+
+### SND-001
+
+When a button press is accepted, the scoreboard shall play that button's sound on the speaker.
+
+- Verification: bench: press each button, listen; press a point button twice within the repeat guard, one sound
+- Status: Draft
+
+### SND-003
+
+The sound of the point, foul, undo and brightness buttons shall be the recording `tools/make_sounds.py` assigns to each.
+
+- Verification: bench: press each of these buttons, compare with its recording
+- Status: Draft
+
+### SND-005
+
+When the new-match prompt appears, the scoreboard shall play the reset recording, and no other sound when the new-match command is issued.
+
+- Verification: bench: hold the reset button until the match resets
+- Status: Draft
+- Rationale: the hold lasts as long as the recording, so the sound and the progress bar end together.
+
+### SND-006
+
+When the reset button is released before the new-match command is issued, the scoreboard shall stop the reset recording.
+
+- Verification: bench: press the reset button and release it at once
+- Status: Draft
+
+### SND-004
+
+When a button press is accepted while a recording plays, the scoreboard shall stop that recording and play the new sound.
+
+- Verification: bench: press point then foul within the point recording
+- Status: Draft
+- Rationale: a long recording must not delay the feedback of the next press.
+
+### SND-002
+
+If the audio codec does not answer at power-on, then the scoreboard shall operate without sound.
+
+- Verification: inspection: `audio::tone` does nothing until `audio::begin` succeeds
+- Status: Draft
 
 ## PER — Persistence
 
@@ -369,7 +413,7 @@ If no valid brightness level is stored, then the scoreboard shall use the 25 % l
 
 ## SYS — System
 
-Next ID: SYS-015
+Next ID: SYS-016
 
 ### SYS-001
 
@@ -470,3 +514,11 @@ Where the hardware test mode is enabled at build time, the scoreboard shall leav
 
 - Verification: bench: flash `hwtest`, press buttons, flash `scoreboard`, the earlier match is restored
 - Status: Draft
+
+### SYS-015
+
+Where the hardware test mode is enabled at build time, when powered on, the scoreboard shall play an 880 Hz tone for 0.3 s on the speaker.
+
+- Verification: bench: flash the `hwtest` environment, listen at power-on
+- Status: Draft
+- Rationale: checks the codec, the amplifier and the speaker.

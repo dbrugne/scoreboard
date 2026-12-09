@@ -43,8 +43,9 @@ PlatformIO runs from `.venv`.
 - `.venv/bin/pio test -e native`: unit tests of `lib/core` on the host.
 - `.venv/bin/pio run -e preview -t exec`: renders sample screens to `preview/*.bmp`.
 - `.venv/bin/pio run -e scoreboard -t upload`: builds and flashes.
-- `.venv/bin/pio run -e hwtest -t upload`: builds and flashes the hardware test firmware (SYS-012 to SYS-014).
+- `.venv/bin/pio run -e hwtest -t upload`: builds and flashes the hardware test firmware (SYS-012 to SYS-015).
 - `python3 tools/make_font.py`: regenerates the digit font.
+- `python3 tools/make_sounds.py`: converts the recordings of `sounds/` into `src/sounds.cpp`; needs ffmpeg.
 
 `lib/core` is plain C++ with no Arduino dependency, so it runs on the host. `lib/hub75_waveshare` is Waveshare's copy of the library, unmodified.
 
@@ -52,34 +53,25 @@ PlatformIO runs from `.venv`.
 
 - The score is centred in its zone: the units digit moves when the tens digit appears.
 - A remote control box will double the front buttons: one input can be held by two buttons at once.
+- On-screen text is in French.
+- A lost expander is a wiring fault, fixed in the wiring: the firmware keeps the score shown and searches for the expander again, nothing more.
 - PSRAM stays uninitialised (no `BOARD_HAS_PSRAM`): nothing needs it and its boot-time init delays the first frame.
 
 ## TODO
 
-The scoreboard is assembled; the `hwtest` firmware shows the four modules and reads the seven buttons correctly.
+The scoreboard is assembled; the scoreboard firmware runs on it, every screen and button checked.
 
-1. **First flash** of the scoreboard firmware: check every screen and button on the hardware; settle the "first flash" questions.
-2. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
-3. Extensions not to block: more modules.
-4. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
-5. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
+1. Extensions not to block: more modules.
+2. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
+3. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
 
 ## Open questions
 
-- First flash: do the score and the brightness level survive a power cut?
-- First flash: is the score shown in under 1 s (printed at boot)?
-- First flash: does `b` on the serial console change the brightness without flicker?
 - Owner to validate: every `Draft` requirement of `docs/specs/REQUIREMENTS.md`.
 - Owner to validate: the 100 ms display response time of DSP-005, a value the code does not state.
-- Owner to validate: digit style, once assembled.
-- Owner to validate: reset prompt (`preview/reset_prompt.bmp`) and brightness gauge (`preview/brightness_*.bmp`).
-- Owner to validate: on-screen text in French ("Nouveau match ?") in an English repository.
 - The rear buttons give their feedback on the front of the display: can whoever presses them see it?
 - Interactions: for each button, what happens in terms of score or foul change, system state change, visual feedback and audio feedback?
-- Speaker: which sounds, on which events (a click on every press, others)?
 - Hardware: which exact references (and product pages) for the LED modules, buttons, mains inlet and USB-C adapter?
 - Hardware: how many terminals per button, and is there a fuse (rating) on the mains inlet?
 - Ignored repeat press: where, how and for how long does the discreet blink show?
 - Animations: what does each one show and last, the new-match one included, and how much does a press speed up the one playing?
-- Expander: what should happen when it stops answering after it was detected?
-- Wiring: the left and right point and foul buttons are swapped against `docs/HARDWARE.md`; the owner rewires them.

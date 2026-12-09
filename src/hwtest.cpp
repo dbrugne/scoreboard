@@ -1,7 +1,8 @@
-// Hardware test firmware: checks the four modules, the expander and every button, without
+// Hardware test firmware: checks the four modules, the expander, every button and the speaker, without
 // touching the stored match. Build and flash with `pio run -e hwtest -t upload`.
 #include <Arduino.h>
 
+#include "audio.h"
 #include "buttons.h"
 #include "display.h"
 #include "expander.h"
@@ -12,6 +13,8 @@ namespace {
 constexpr uint32_t kPollMs = 10;
 constexpr uint32_t kDetectMs = 2000;
 constexpr uint8_t kBrightnessPercent = 25;
+constexpr uint16_t kToneHz = 880;
+constexpr uint16_t kToneMs = 300;
 
 sb::Canvas canvas;
 const char* latestName = nullptr;
@@ -35,6 +38,10 @@ void setup() {
   expander::begin();
   expander::detect();
   render();
+  if (audio::begin()) {
+    audio::tone(kToneHz, kToneMs);
+    Serial.println("Tone played");
+  }
 }
 
 void loop() {

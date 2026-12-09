@@ -142,9 +142,10 @@ static void test_brightness_fires_on_each_press() {
 
 static void test_reset_released_before_hold_does_nothing() {
   Bench b;
-  b.hold(kReset, 4500);
+  const uint32_t held = kResetHoldMs - 500;
+  b.hold(kReset, held);
   TEST_ASSERT_TRUE(b.buttons.resetPending());
-  TEST_ASSERT_UINT32_WITHIN(kDebounceMs + 10, 4500, b.buttons.resetHeldMs(b.now));
+  TEST_ASSERT_UINT32_WITHIN(kDebounceMs + 10, held, b.buttons.resetHeldMs(b.now));
   b.hold(0, 100);
   TEST_ASSERT_EQUAL(0, b.events.size());
   TEST_ASSERT_FALSE(b.buttons.resetPending());
@@ -152,7 +153,7 @@ static void test_reset_released_before_hold_does_nothing() {
 
 static void test_reset_held_fires_once() {
   Bench b;
-  b.hold(kReset, 12000);
+  b.hold(kReset, 2 * kResetHoldMs);
   TEST_ASSERT_FALSE(b.buttons.resetPending());
   b.hold(0, 100);
   TEST_ASSERT_EQUAL(1, b.events.size());
@@ -161,7 +162,7 @@ static void test_reset_held_fires_once() {
 
 static void test_points_still_fire_while_reset_is_held() {
   Bench b;
-  b.hold(kReset, 1000);
+  b.hold(kReset, kResetHoldMs / 2);
   b.hold(kReset | kPointLeft, 100);
   TEST_ASSERT_EQUAL(1, b.events.size());
   expectEvent(b, 0, Command::PointLeft, false);

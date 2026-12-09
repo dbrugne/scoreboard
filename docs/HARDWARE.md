@@ -12,7 +12,7 @@ Every hardware fact of the scoreboard lives here. A component without a link has
 | I2C expander | 1 | PCF8574 module | 8 quasi-bidirectional I/O | [ti.com](https://www.ti.com/product/PCF8574) |
 | Push button | 7 | Momentary, dry contact: 2 green, 2 yellow, 1 white, 1 black, 1 red | | |
 | Pull-up resistor | 7 | 1 kΩ | | |
-| Speaker | 1 | Supplied with the controller board | | |
+| Speaker | 1 | Supplied with the controller board | 8 Ω, 5 W | |
 | HUB75 ribbon | 3 | 16-pin IDC, 30 cm | | |
 | Module power cable | 2 | Factory Y cable | | |
 | Mains inlet | 1 | IEC, with switch | | |
@@ -23,7 +23,7 @@ Every hardware fact of the scoreboard lives here. A component without a link has
 - Plugged on the HUB75 input of module 1.
 - Two USB-C ports: "USB" (flashing and serial, native USB CDC) and "Alim" (power only).
 - BOOT button on GPIO0.
-- Dedicated speaker port.
+- Dedicated speaker port, driven by an on-board ES8311 audio codec (see Audio).
 - One extension header: GND, 3V3, IO45, IO46. Both IOs are ESP32-S3 strapping pins: IO45 selects the VDD_SPI voltage, IO46 selects the boot mode together with IO0.
 - HUB75 pin assignment: `src/display.cpp`.
 
@@ -59,6 +59,23 @@ Each button sits between its expander pin and GND (active low: bit at 0 = presse
 | INT | Not connected: the buttons are read by polling | | |
 
 Left and right are as seen from the front. A remote control box will wire its buttons in parallel with the front ones on P0–P4.
+
+## Audio
+
+Pin numbers from Waveshare's `09_Music_Player` example ([github.com](https://github.com/waveshareteam/ESP32-S3-RGB-Matrix/tree/main/example/arduino_v3.3.7/09_Music_Player)).
+
+| Signal | GPIO |
+|---|---|
+| Codec I2C SDA | IO47 |
+| Codec I2C SCL | IO48 |
+| I2S MCLK | IO12 |
+| I2S BCLK | IO43 |
+| I2S LRCK | IO38 |
+| I2S data out (to the codec) | IO21 |
+| Amplifier enable, active high | IO11 |
+
+- The codec answers at I2C address 0x18, on a bus separate from the expander's.
+- The codec stays silent until it is configured over I2C and the amplifier is enabled.
 
 ## I2C expander
 
