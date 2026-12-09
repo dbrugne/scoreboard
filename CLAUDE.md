@@ -63,9 +63,8 @@ PlatformIO runs from `.venv`.
 
 The scoreboard is assembled; the scoreboard firmware runs on it, every screen and button checked.
 
-1. **Animations**: the point and foul animations are in (ANI-004 to ANI-011). Left: an animation on undo, a dedicated one for the third-foul penalty point.
-2. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
-3. **LED flashes**: the display flashes when the board restarts after a flash, at power-on and at power-off. Find whether software can prevent them and whether they can harm the modules.
+1. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
+2. **LED flashes**: the display flashes when the board restarts after a flash, at power-on and at power-off. Find whether software can prevent them and whether they can harm the modules.
 
 ## Open questions
 
@@ -75,4 +74,3 @@ The scoreboard is assembled; the scoreboard firmware runs on it, every screen an
 - Interactions: for each button, what happens in terms of score or foul change, system state change, visual feedback and audio feedback?
 - Hardware: which exact references (and product pages) for the LED modules, buttons, mains inlet and USB-C adapter?
 - Hardware: how many terminals per button, and is there a fuse (rating) on the mains inlet?
-- Animations: does undo get one, and does the third-foul penalty point get its own instead of a point animation?
