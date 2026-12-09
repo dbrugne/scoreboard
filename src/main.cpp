@@ -16,7 +16,6 @@ constexpr uint32_t kDetectMs = 2000;  // Between two searches for a missing expa
 constexpr uint16_t kPressToneHz = 880;
 constexpr uint16_t kPressToneMs = 300;
 constexpr uint32_t kRefusalMs = 400;  // How long an ignored press shows its no-entry signs.
-constexpr uint32_t kSplashMs = 3000;  // How long the splash image stays, at power-on and after a reset.
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
 sb::Match match;
@@ -47,7 +46,7 @@ Screen currentScreen() {
 void render(uint32_t now) {
   shownScreen = currentScreen();
   if (shownScreen == Screen::Splash) {
-    sb::drawSplash(canvas);
+    sb::drawSplash(canvas, now - splashSince);
   } else if (shownScreen == Screen::ResetPrompt) {
     sb::drawResetPrompt(canvas, buttons.resetHeldMs(now), sb::kResetHoldMs);
   } else {
@@ -201,13 +200,13 @@ void loop() {
   const uint32_t now = millis();
   pollButtons(now);
   pollSerial(now);
-  if (splashOn && now - splashSince >= kSplashMs) splashOn = false;
+  if (splashOn && now - splashSince >= sb::kSplashMs) splashOn = false;
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
   if (refusedPart != sb::ScorePart::None && now - refusedSince >= kRefusalMs) {
     refusedPart = sb::ScorePart::None;
     render(now);
   }
-  // The reset prompt's bar moves at every poll; the other screens change only with a command.
+  // The splash and the reset prompt's bar move at every poll; the other screens change only with a command.
   const Screen screen = currentScreen();
-  if (screen != shownScreen || screen == Screen::ResetPrompt) render(now);
+  if (screen != shownScreen || screen == Screen::ResetPrompt || screen == Screen::Splash) render(now);
 }

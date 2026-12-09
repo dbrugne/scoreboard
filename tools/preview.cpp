@@ -71,8 +71,12 @@ int main() {
   writeBmp(canvas, "preview/ignored_point_left.bmp");
   drawScore(canvas, Score{{{7, 1}, {12, 2}}}, ScorePart::Fouls, Team::Right);
   writeBmp(canvas, "preview/ignored_foul_right.bmp");
-  drawSplash(canvas);
-  writeBmp(canvas, "preview/splash.bmp");
+  for (uint32_t ms : {100u, 300u, 600u, 1000u, 2000u}) {
+    drawSplash(canvas, ms);
+    char name[64];
+    snprintf(name, sizeof(name), "preview/splash_%04u.bmp", ms);
+    writeBmp(canvas, name);
+  }
   drawHardwareTest(canvas, "POINT L", 0b0000010, true);
   writeBmp(canvas, "preview/hwtest.bmp");
   printf("preview/hwtest.bmp\n");

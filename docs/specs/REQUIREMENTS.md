@@ -330,13 +330,27 @@ When a press on a foul button is ignored, the scoreboard shall show a no-entry s
 
 ## ANI — Animations
 
-Next ID: ANI-002
+Next ID: ANI-004
 
 ### ANI-001
 
 While an animation plays, the scoreboard shall handle every press as it does at rest.
 
 - Verification: bench: press point twice during one animation, the score gains two points at once
+- Status: Draft
+
+### ANI-002
+
+When the splash image appears, the scoreboard shall grow it from the centre of the display to its full size in 1 s ± 0.1 s.
+
+- Verification: inspection: `preview/splash_0100.bmp`, `preview/splash_0300.bmp`, `preview/splash_0600.bmp`; bench: watch the splash at power-on
+- Status: Draft
+
+### ANI-003
+
+While the splash image is shown at its full size, the scoreboard shall show yellow and white sparkles, one pixel each, on dark pixels all over the display, each lit for 160 ms ± 20 ms.
+
+- Verification: inspection: `preview/splash_2000.bmp`; bench: watch the splash at power-on
 - Status: Draft
 
 ## SND — Sound
@@ -441,7 +455,7 @@ Next ID: SYS-017
 
 When powered on, the scoreboard shall show the splash image within 1 s, and the score screen 3 s ± 0.1 s after power-on.
 
-- Verification: inspection: `preview/splash.bmp`; bench: time the splash image at power-on
+- Verification: bench: time the splash image at power-on
 - Status: Draft
 
 ### SYS-016
