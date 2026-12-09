@@ -32,6 +32,9 @@ class Buttons {
   // pressedMask: bit n set = Button n is down. Writes at most kButtonCount events, returns the count.
   size_t poll(uint8_t pressedMask, uint32_t nowMs, InputEvent* events);
 
+  // Bit n set = a press of Button n was registered by the latest poll(), accepted or not.
+  uint8_t justPressed() const { return justPressed_; }
+
   // True while the reset button is down and has not fired yet.
   bool resetPending() const;
   // How long the reset button has been held; meaningful while resetPending().
@@ -46,6 +49,7 @@ class Buttons {
     uint32_t acceptedAt = 0;
   };
   State states_[kButtonCount];
+  uint8_t justPressed_ = 0;
   uint32_t resetDownAt_ = 0;
   bool resetFired_ = false;
 };

@@ -3,12 +3,14 @@
 #include "brightness.h"
 #include "buttons.h"
 #include "display.h"
+#include "expander.h"
 #include "layout.h"
 #include "storage.h"
 
 namespace {
 
 constexpr uint32_t kPollMs = 10;
+constexpr uint32_t kDetectMs = 2000;  // Between two searches for a missing expander.
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
 sb::Match match;
@@ -83,10 +85,22 @@ void pollSerial(uint32_t now) {
 }
 
 void pollButtons(uint32_t now) {
-  // No button is read: the expander is not wired into this firmware.
-  const uint8_t pressed = 0;
+  static uint32_t lastDetect = 0;
+  if (!expander::detected() && now - lastDetect >= kDetectMs) {
+    lastDetect = now;
+    expander::detect();
+  }
+  // Without the expander, every button reads as released.
+  uint8_t pressed = 0;
+  expander::read(pressed);
+
   sb::InputEvent events[sb::kButtonCount];
   const size_t count = buttons.poll(pressed, now, events);
+  for (size_t pin = 0; pin < sb::kButtonCount; pin++) {
+    if (buttons.justPressed() & (1u << pin)) {
+      Serial.printf("%s pressed (P%u)\n", sb::buttonName(static_cast<sb::Button>(pin)), static_cast<unsigned>(pin));
+    }
+  }
   for (size_t i = 0; i < count; i++) {
     if (!events[i].ignored) run(events[i].command, now);
   }
@@ -108,6 +122,8 @@ void setup() {
   }
   render(millis());
   Serial.printf("Score shown %lu ms after boot\n", millis());
+  expander::begin();
+  expander::detect();
 }
 
 void loop() {

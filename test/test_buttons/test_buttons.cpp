@@ -78,6 +78,22 @@ static void test_foul_buttons_issue_foul_commands() {
   expectEvent(b, 1, Command::FoulRight, false);
 }
 
+static void test_just_pressed_reports_each_registered_press_once() {
+  Buttons buttons;
+  InputEvent out[kButtonCount];
+  uint8_t seen = 0;
+  int polls = 0;
+  for (uint32_t now = 0; now < 200; now += 10) {
+    buttons.poll(kReset | kPointLeft, now, out);
+    if (buttons.justPressed()) {
+      seen |= buttons.justPressed();
+      polls++;
+    }
+  }
+  TEST_ASSERT_EQUAL(kReset | kPointLeft, seen);
+  TEST_ASSERT_EQUAL(1, polls);
+}
+
 static void test_repeat_on_same_button_is_ignored_within_guard() {
   Bench b;
   b.press(kPointLeft);
@@ -157,6 +173,7 @@ int main() {
   RUN_TEST(test_bounce_shorter_than_debounce_is_filtered);
   RUN_TEST(test_bounce_during_press_is_filtered);
   RUN_TEST(test_foul_buttons_issue_foul_commands);
+  RUN_TEST(test_just_pressed_reports_each_registered_press_once);
   RUN_TEST(test_repeat_on_same_button_is_ignored_within_guard);
   RUN_TEST(test_guard_does_not_block_other_buttons);
   RUN_TEST(test_both_points_pressed_together);

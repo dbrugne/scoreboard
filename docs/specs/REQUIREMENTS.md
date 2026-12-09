@@ -445,7 +445,7 @@ While the expander is not detected, the scoreboard shall try to detect it every 
 
 When a press is registered, the scoreboard shall print the button's name and its input pin on the serial console.
 
-- Verification: bench: press each button, read the serial console
+- Verification: test `test_just_pressed_reports_each_registered_press_once`; bench: press each button, read the serial console
 - Status: Draft
 
 ### SYS-012
