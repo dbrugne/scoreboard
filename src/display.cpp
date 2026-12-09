@@ -45,6 +45,10 @@ void drawPixel(int x, int y, sb::Color color) {
 bool begin(uint8_t brightnessPercent) {
   HUB75_I2S_CFG config(kModuleWidth * 2, kModuleHeight / 2, kModules, kPins);
   config.driver = HUB75_I2S_CFG::ICN2038S;
+  // The library's constructor leaves line_decoder uninitialised. Whatever the stack held decides
+  // the row addressing: with the value 1, every row address is 0 and the modules light one row
+  // in eight, all rows superimposed on it.
+  config.line_decoder = HUB75_I2S_CFG::TYPE138;
   config.clkphase = false;
   // 5 bits per colour at 8 MHz gives 162 Hz on four modules; more bits or modules lower it.
   config.i2sspeed = HUB75_I2S_CFG::HZ_8M;
