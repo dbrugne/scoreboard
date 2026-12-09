@@ -8,7 +8,6 @@
 
 namespace {
 
-constexpr uint8_t kBootButtonPin = 0;  // Active low.
 constexpr uint32_t kPollMs = 10;
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
@@ -83,9 +82,9 @@ void pollSerial(uint32_t now) {
   }
 }
 
-// Without the PCF8574, BOOT stands in for the left point button.
 void pollButtons(uint32_t now) {
-  const uint8_t pressed = digitalRead(kBootButtonPin) == LOW ? 1 << static_cast<int>(sb::Button::PointLeft) : 0;
+  // No button is read: the expander is not wired into this firmware.
+  const uint8_t pressed = 0;
   sb::InputEvent events[sb::kButtonCount];
   const size_t count = buttons.poll(pressed, now, events);
   for (size_t i = 0; i < count; i++) {
@@ -97,7 +96,6 @@ void pollButtons(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
-  pinMode(kBootButtonPin, INPUT_PULLUP);
   // Resets the board if loop() stalls.
   enableLoopWDT();
 
@@ -113,10 +111,9 @@ void setup() {
 }
 
 void loop() {
-  static uint32_t lastPoll = 0;
+  // Sleeps between two polls, leaving the processor to the other tasks.
+  delay(kPollMs);
   const uint32_t now = millis();
-  if (now - lastPoll < kPollMs) return;
-  lastPoll = now;
   pollButtons(now);
   pollSerial(now);
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
