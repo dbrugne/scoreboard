@@ -197,7 +197,7 @@ When one of these characters is received on the serial console, the scoreboard s
 
 ### INP-014
 
-The repeat-guard delay shall be a build-time setting, 1.5 s by default, where 0 accepts every press.
+The repeat-guard delay shall be a build-time setting, 0.5 s by default, where 0 accepts every press.
 
 - Verification: inspection: `kRepeatGuardMs` in `lib/core/buttons.h`
 - Status: Draft
