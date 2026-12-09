@@ -21,6 +21,7 @@ constexpr int kFoulPitch = (kDigitHeight - kFoulDiameter) / (kFoulsPerPenalty - 
 constexpr int kFoulOutline = 2;
 
 constexpr int kScoreZoneWidth = kHalfWidth - kFoulDiameter - kFoulGap - kInnerMargin;
+constexpr int kNoEntryDiameter = 40;  // Of the sign that stands in for a score.
 
 struct Zones {
   int fouls, score;
@@ -53,16 +54,33 @@ void drawCentredText(Canvas& canvas, int y, const char* text) {
   drawText(canvas, (kCanvasWidth - textWidth(text, kPromptScale)) / 2, y, text, kPromptScale, kDigitColor);
 }
 
+// No-entry sign: a red disc crossed by a white horizontal bar.
+void drawNoEntry(Canvas& canvas, int x, int y, int diameter) {
+  canvas.drawRing(x, y, diameter, diameter, kNoEntryColor);
+  const int barWidth = diameter * 7 / 10;
+  const int barHeight = diameter / 6;
+  canvas.fillRect(x + (diameter - barWidth) / 2, y + (diameter - barHeight) / 2, barWidth, barHeight, kNoEntryBarColor);
+}
+
 }  // namespace
 
-void drawScore(Canvas& canvas, const Score& score) {
+void drawScore(Canvas& canvas, const Score& score, ScorePart refused, Team refusedTeam) {
   canvas.fill(0);
   for (Team team : {Team::Left, Team::Right}) {
     const Zones& zones = kZones[static_cast<int>(team)];
     const TeamScore& s = score.of(team);
+    const ScorePart teamRefused = team == refusedTeam ? refused : ScorePart::None;
     for (int i = 0; i < kFoulsPerPenalty; i++) {
+      if (teamRefused == ScorePart::Fouls) {
+        drawNoEntry(canvas, zones.fouls, kTop + i * kFoulPitch, kFoulDiameter);
+        continue;
+      }
       const int thickness = i < s.fouls ? kFoulDiameter : kFoulOutline;
       canvas.drawRing(zones.fouls, kTop + i * kFoulPitch, kFoulDiameter, thickness, kFoulColor);
+    }
+    if (teamRefused == ScorePart::Points) {
+      drawNoEntry(canvas, zones.score + (kScoreZoneWidth - kNoEntryDiameter) / 2, (kCanvasHeight - kNoEntryDiameter) / 2, kNoEntryDiameter);
+      continue;
     }
     const bool hasTens = s.points >= 10;
     const int width = kDigitWidth + (hasTens ? kNarrowOneWidth + kDigitGap : 0);

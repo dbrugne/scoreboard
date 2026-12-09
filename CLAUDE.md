@@ -62,7 +62,7 @@ PlatformIO runs from `.venv`.
 The scoreboard is assembled; the scoreboard firmware runs on it, every screen and button checked.
 
 1. Extensions not to block: more modules.
-2. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
+2. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next.
 3. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
 
 ## Open questions
@@ -73,5 +73,4 @@ The scoreboard is assembled; the scoreboard firmware runs on it, every screen an
 - Interactions: for each button, what happens in terms of score or foul change, system state change, visual feedback and audio feedback?
 - Hardware: which exact references (and product pages) for the LED modules, buttons, mains inlet and USB-C adapter?
 - Hardware: how many terminals per button, and is there a fuse (rating) on the mains inlet?
-- Ignored repeat press: where, how and for how long does the discreet blink show?
 - Animations: what does each one show and last, the new-match one included, and how much does a press speed up the one playing?

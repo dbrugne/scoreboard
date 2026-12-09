@@ -14,6 +14,7 @@ constexpr uint32_t kPollMs = 10;
 constexpr uint32_t kDetectMs = 2000;  // Between two searches for a missing expander.
 constexpr uint16_t kPressToneHz = 880;
 constexpr uint16_t kPressToneMs = 300;
+constexpr uint32_t kRefusalMs = 400;  // How long an ignored press shows its no-entry signs.
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
 sb::Match match;
@@ -23,6 +24,11 @@ sb::Canvas canvas;
 uint8_t brightnessLevel = 0;
 bool gaugeOn = false;
 uint32_t gaugeSince = 0;
+
+// The part an ignored press covers with no-entry signs, None when none shows.
+sb::ScorePart refusedPart = sb::ScorePart::None;
+sb::Team refusedTeam = sb::Team::Left;
+uint32_t refusedSince = 0;
 
 enum class Screen { Score, Gauge, ResetPrompt };
 Screen shownScreen = Screen::Score;
@@ -37,7 +43,7 @@ void render(uint32_t now) {
   if (shownScreen == Screen::ResetPrompt) {
     sb::drawResetPrompt(canvas, buttons.resetHeldMs(now), sb::kResetHoldMs);
   } else {
-    sb::drawScore(canvas, match.score());
+    sb::drawScore(canvas, match.score(), refusedPart, refusedTeam);
     if (shownScreen == Screen::Gauge) sb::drawBrightnessGauge(canvas, brightnessLevel);
   }
   display::show(canvas);
@@ -87,6 +93,19 @@ void pollSerial(uint32_t now) {
   }
 }
 
+// An ignored press shows no-entry signs, on its team's side, in place of what it would have changed.
+void refuse(sb::Command command, uint32_t now) {
+  switch (command) {
+    case sb::Command::PointLeft: refusedPart = sb::ScorePart::Points; refusedTeam = sb::Team::Left; break;
+    case sb::Command::PointRight: refusedPart = sb::ScorePart::Points; refusedTeam = sb::Team::Right; break;
+    case sb::Command::FoulLeft: refusedPart = sb::ScorePart::Fouls; refusedTeam = sb::Team::Left; break;
+    case sb::Command::FoulRight: refusedPart = sb::ScorePart::Fouls; refusedTeam = sb::Team::Right; break;
+    default: return;
+  }
+  refusedSince = now;
+  render(now);
+}
+
 // The recording of that event, else the tone.
 void playSound(const char* event) {
   const sounds::Sound* sound = sounds::find(event);
@@ -129,7 +148,10 @@ void pollButtons(uint32_t now) {
   }
   bool resetFired = false;
   for (size_t i = 0; i < count; i++) {
-    if (events[i].ignored) continue;
+    if (events[i].ignored) {
+      refuse(events[i].command, now);
+      continue;
+    }
     run(events[i].command, now);
     acknowledge(events[i].command);
     if (events[i].command == sb::Command::Reset) resetFired = true;
@@ -170,6 +192,10 @@ void loop() {
   pollButtons(now);
   pollSerial(now);
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
+  if (refusedPart != sb::ScorePart::None && now - refusedSince >= kRefusalMs) {
+    refusedPart = sb::ScorePart::None;
+    render(now);
+  }
   // The reset prompt's bar moves at every poll; the other screens change only with a command.
   const Screen screen = currentScreen();
   if (screen != shownScreen || screen == Screen::ResetPrompt) render(now);

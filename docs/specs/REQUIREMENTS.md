@@ -211,7 +211,7 @@ The scoreboard shall read each button on the expander pin that `docs/HARDWARE.md
 
 ## DSP — Display
 
-Next ID: DSP-014
+Next ID: DSP-016
 
 ### DSP-001
 
@@ -304,6 +304,21 @@ The new-match prompt shall show the text "Nouveau match ?".
 The new-match prompt shall show a progress bar filled in proportion to the duration of the reset button's press, full at 1.7 s.
 
 - Verification: bench: the bar fills over the length of the reset recording
+- Status: Draft
+
+### DSP-014
+
+When a press on a point button is ignored, the scoreboard shall show a no-entry sign in place of that team's score for 400 ms ± 20 ms.
+
+- Verification: inspection: `preview/ignored_point_left.bmp`; bench: press a point button twice within the repeat guard
+- Status: Draft
+- Rationale: tells whoever pressed that the press was seen and refused; a blink would be mistaken for an animation.
+
+### DSP-015
+
+When a press on a foul button is ignored, the scoreboard shall show a no-entry sign in place of each of that team's foul circles for 400 ms ± 20 ms.
+
+- Verification: inspection: `preview/ignored_foul_right.bmp`; bench: press a foul button twice within the repeat guard
 - Status: Draft
 
 ## ANI — Animations
