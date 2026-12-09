@@ -159,7 +159,9 @@ bool begin() {
     Serial.println("Audio codec refused its configuration");
     return false;
   }
-  // Stays on: switched on with each sound, the amplifier is not up for the start of a short one.
+  // The amplifier stays on for good. It takes a moment to settle after it is enabled: switched
+  // on with each sound, it swallowed most of a 0.25 s recording, which came out faint and
+  // unrecognisable, while a 1.7 s one seemed fine. It gives no hiss when idle.
   digitalWrite(kAmplifierPin, HIGH);
   pending = xQueueCreate(1, sizeof(Request));
   xTaskCreate(task, "audio", 4096, nullptr, 1, nullptr);
