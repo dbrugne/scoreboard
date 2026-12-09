@@ -188,14 +188,6 @@ The scoreboard shall handle each button whatever the state of the other buttons.
 - Verification: test `test_both_points_pressed_together`; test `test_points_still_fire_while_reset_is_held`
 - Status: Draft
 
-### INP-012
-
-The scoreboard shall handle the controller board's BOOT button as the left point button.
-
-- Verification: bench: press BOOT, the left team gains one point
-- Status: Draft
-- Rationale: stands in for the front buttons on the bench.
-
 ### INP-013
 
 When one of these characters is received on the serial console, the scoreboard shall issue its command: `q` point left, `a` foul left, `p` point right, `l` foul right, `u` undo, `b` brightness, `R` new match.
@@ -214,7 +206,7 @@ The repeat-guard delay shall be a build-time setting, 1.5 s by default, where 0 
 
 The scoreboard shall read each button on the expander pin that `docs/HARDWARE.md` assigns to it.
 
-- Verification: bench: press each button with the button test mode of SYS-012 enabled
+- Verification: bench: press each button with the hardware test mode of SYS-012 enabled
 - Status: Draft
 
 ## DSP — Display
@@ -377,7 +369,7 @@ If no valid brightness level is stored, then the scoreboard shall use the 25 % l
 
 ## SYS — System
 
-Next ID: SYS-013
+Next ID: SYS-015
 
 ### SYS-001
 
@@ -430,9 +422,9 @@ When it uses the expander at another address than the default one, the scoreboar
 
 ### SYS-008
 
-While the expander is not detected, the scoreboard shall keep handling the BOOT button and the serial console.
+While the expander is not detected, the scoreboard shall keep handling the serial console.
 
-- Verification: bench: unplug the expander, power on, press BOOT
+- Verification: bench: unplug the expander, power on, send `q` on the serial console
 - Status: Draft
 
 ### SYS-009
@@ -458,8 +450,23 @@ When a press is registered, the scoreboard shall print the button's name and its
 
 ### SYS-012
 
-Where the button test mode is enabled at build time, the scoreboard shall show on the display the name of the latest pressed button.
+Where the hardware test mode is enabled at build time, the scoreboard shall show on the display the name of the latest pressed button.
 
-- Verification: bench: build with the mode enabled, press each button
+- Verification: bench: flash the `hwtest` environment, press each button
 - Status: Draft
 - Rationale: checks the wiring on the assembled panel.
+
+### SYS-013
+
+Where the hardware test mode is enabled at build time, the scoreboard shall show on each module its number, 1 to 4 from the left, a mark in its top-left corner and an arrow pointing up.
+
+- Verification: inspection: `preview/hwtest.bmp`; bench: flash the `hwtest` environment, compare the display with that image
+- Status: Draft
+- Rationale: reveals a module mounted the other way round or chained out of order.
+
+### SYS-014
+
+Where the hardware test mode is enabled at build time, the scoreboard shall leave the stored match and brightness level unchanged.
+
+- Verification: bench: flash `hwtest`, press buttons, flash `scoreboard`, the earlier match is restored
+- Status: Draft

@@ -43,6 +43,7 @@ PlatformIO runs from `.venv`.
 - `.venv/bin/pio test -e native`: unit tests of `lib/core` on the host.
 - `.venv/bin/pio run -e preview -t exec`: renders sample screens to `preview/*.bmp`.
 - `.venv/bin/pio run -e scoreboard -t upload`: builds and flashes.
+- `.venv/bin/pio run -e hwtest -t upload`: builds and flashes the hardware test firmware (SYS-012 to SYS-014).
 - `python3 tools/make_font.py`: regenerates the digit font.
 
 `lib/core` is plain C++ with no Arduino dependency, so it runs on the host. `lib/hub75_waveshare` is Waveshare's copy of the library, unmodified.
@@ -55,28 +56,20 @@ PlatformIO runs from `.venv`.
 
 ## TODO
 
-Bench available now: 4 modules in landscape, BOOT button, I2C expander and the 7 buttons wired.
+The scoreboard is assembled; the `hwtest` firmware shows the four modules and reads the seven buttons correctly.
 
-1. **First flash**: display driver, storage, serial console and BOOT button have never run on hardware; settle the "first flash" questions.
-2. **I2C expander**: read the 7 buttons through it (INP-015, SYS-005 to SYS-012); the button order of `lib/core/buttons.h` differs from the wiring. Until then only BOOT and the serial console drive the scoreboard. Read the VDD_SPI eFuses (`espefuse summary`) before the first power-on with the expander wired.
-3. **Portrait calibration** (5 Dec): test pattern per module (marked corner, arrow, module number); rotations are recorded in `kRotations` (`src/display.cpp`).
-4. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
-5. Extensions not to block: more modules.
-6. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
-7. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
+1. **First flash** of the scoreboard firmware: storage, serial console and score screens have never run on hardware; settle the "first flash" questions.
+2. **I2C expander**: make the scoreboard firmware read the 7 buttons through `src/expander.cpp` (INP-015, SYS-005 to SYS-011); until then only the serial console drives it.
+3. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
+4. Extensions not to block: more modules.
+5. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
+6. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
 
 ## Open questions
 
-- First flash: does the board boot with flash mode OPI?
-- First flash: is the refresh rate 162 Hz (`?` on the serial console)?
 - First flash: do the score and the brightness level survive a power cut?
 - First flash: is the score shown in under 1 s (printed at boot)?
 - First flash: does `b` on the serial console change the brightness without flicker?
-- I2C expander: does it answer at its expected address?
-- I2C expander: can its pull-up on the VDD_SPI strapping pin change the flash voltage, given the eFuses?
-- I2C expander: does the board still boot with it wired on the strapping pins?
-- Portrait: which rotation does each module need?
-- Portrait: why does the frame's vertical edge show on the wrong side on modules 1 and 4 in landscape?
 - Owner to validate: every `Draft` requirement of `docs/specs/REQUIREMENTS.md`.
 - Owner to validate: the 100 ms display response time of DSP-005, a value the code does not state.
 - Owner to validate: digit style, once assembled.
@@ -90,4 +83,4 @@ Bench available now: 4 modules in landscape, BOOT button, I2C expander and the 7
 - Ignored repeat press: where, how and for how long does the discreet blink show?
 - Animations: what does each one show and last, the new-match one included, and how much does a press speed up the one playing?
 - Expander: what should happen when it stops answering after it was detected?
-- Button test mode: do presses still change the match?
+- Wiring: the left and right point and foul buttons are swapped against `docs/HARDWARE.md`; the owner rewires them.
