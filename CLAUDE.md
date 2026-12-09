@@ -62,9 +62,9 @@ PlatformIO runs from `.venv`.
 
 The scoreboard is assembled; the scoreboard firmware runs on it, every screen and button checked.
 
-1. Extensions not to block: more modules.
-2. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next.
-3. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
+1. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next.
+2. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
+3. **LED flashes**: the display flashes when the board restarts after a flash, at power-on and at power-off. Find whether software can prevent them and whether they can harm the modules.
 
 ## Open questions
 
