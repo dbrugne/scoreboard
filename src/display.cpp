@@ -19,7 +19,7 @@ const HUB75_I2S_CFG::i2s_pins kPins = {4, 5, 6, 7, 15, 16, 18, 8, 3, 42, 9, 40, 
 enum class Rotation { Clockwise, CounterClockwise };
 // Per module, left to right as seen by the audience.
 constexpr Rotation kRotations[kModules] = {
-    Rotation::Clockwise, Rotation::Clockwise, Rotation::Clockwise, Rotation::Clockwise};
+    Rotation::Clockwise, Rotation::CounterClockwise, Rotation::Clockwise, Rotation::CounterClockwise};
 
 // 1/8-scan modules: the library maps them from a panel twice as wide and half as high.
 using Panel = VirtualMatrixPanel_T<CHAIN_NONE, ScanTypeMapping<FOUR_SCAN_32PX_HIGH>>;
