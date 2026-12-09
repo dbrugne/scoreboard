@@ -46,6 +46,7 @@ PlatformIO runs from `.venv`.
 - `.venv/bin/pio run -e hwtest -t upload`: builds and flashes the hardware test firmware (SYS-012 to SYS-015).
 - `python3 tools/make_font.py`: regenerates the digit font.
 - `python3 tools/make_splash.py`: converts `assets/splash.png` into `lib/core/splash.cpp`; needs ffmpeg.
+- `python3 tools/make_animations.py`: renders every animation to GIFs and a page, `preview/animations/index.html`; with `right`, for the right team and two-digit scores; needs ffmpeg.
 - `python3 tools/make_sounds.py`: converts the recordings of `sounds/` into `src/sounds.cpp`; needs ffmpeg.
 
 `lib/core` is plain C++ with no Arduino dependency, so it runs on the host. `lib/hub75_waveshare` is Waveshare's copy of the library, unmodified.
@@ -62,7 +63,7 @@ PlatformIO runs from `.venv`.
 
 The scoreboard is assembled; the scoreboard firmware runs on it, every screen and button checked.
 
-1. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next.
+1. **Animations**: the point and foul animations are in (ANI-004 to ANI-011). Left: an animation on undo, a dedicated one for the third-foul penalty point.
 2. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
 3. **LED flashes**: the display flashes when the board restarts after a flash, at power-on and at power-off. Find whether software can prevent them and whether they can harm the modules.
 
@@ -74,4 +75,4 @@ The scoreboard is assembled; the scoreboard firmware runs on it, every screen an
 - Interactions: for each button, what happens in terms of score or foul change, system state change, visual feedback and audio feedback?
 - Hardware: which exact references (and product pages) for the LED modules, buttons, mains inlet and USB-C adapter?
 - Hardware: how many terminals per button, and is there a fuse (rating) on the mains inlet?
-- Animations: what does each one show and last, the new-match one included, and how much does a press speed up the one playing?
+- Animations: does undo get one, and does the third-foul penalty point get its own instead of a point animation?
