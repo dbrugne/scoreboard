@@ -58,12 +58,11 @@ PlatformIO runs from `.venv`.
 
 The scoreboard is assembled; the `hwtest` firmware shows the four modules and reads the seven buttons correctly.
 
-1. **First flash** of the scoreboard firmware: storage, serial console and score screens have never run on hardware; settle the "first flash" questions.
-2. **I2C expander**: make the scoreboard firmware read the 7 buttons through `src/expander.cpp` (INP-015, SYS-005 to SYS-011); until then only the serial console drives it.
-3. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
-4. Extensions not to block: more modules.
-5. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
-6. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
+1. **First flash** of the scoreboard firmware: check every screen and button on the hardware; settle the "first flash" questions.
+2. **Audio feedback**: drive the speaker; the sounds follow the per-button interaction table once the owner has defined it.
+3. Extensions not to block: more modules.
+4. **Animations**, after everything else works, 0.5–0.8 s, purely cosmetic (state changes instantly): digit flip and flash on the scoring side, foul circle filling while blinking, ↶ icon on undo, dedicated ones for the third-foul penalty point and for reset. A press during an animation speeds it up and queues the next. Ignored repeat press: discreet blink on that team's side.
+5. Last, once everything works: move to a recent Arduino-ESP32 core (the panel library pins it).
 
 ## Open questions
 
