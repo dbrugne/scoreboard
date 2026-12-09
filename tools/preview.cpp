@@ -4,6 +4,7 @@
 #include <string>
 
 #include "brightness.h"
+#include "hwtest_screen.h"
 #include "layout.h"
 
 using namespace sb;
@@ -65,6 +66,9 @@ int main() {
     writeBmp(canvas, name);
     printf("%s\n", name);
   }
+  drawHardwareTest(canvas, "POINT L", 0b0000010, true);
+  writeBmp(canvas, "preview/hwtest.bmp");
+  printf("preview/hwtest.bmp\n");
   drawResetPrompt(canvas, 3, 5);
   writeBmp(canvas, "preview/reset_prompt.bmp");
   printf("preview/reset_prompt.bmp\n");
