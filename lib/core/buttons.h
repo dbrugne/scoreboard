@@ -5,9 +5,12 @@
 
 namespace sb {
 
-// Values are the PCF8574 pin numbers.
-enum class Button : uint8_t { PointLeft, FoulLeft, Undo, FoulRight, PointRight, Brightness, Reset };
+// Values are the expander pin numbers (docs/HARDWARE.md).
+enum class Button : uint8_t { FoulLeft, PointLeft, Undo, PointRight, FoulRight, Brightness, Reset };
 constexpr size_t kButtonCount = 7;
+
+// Short upper-case name, for the serial console and the hardware test screen.
+const char* buttonName(Button button);
 
 // What any input source (buttons, serial console, remote) asks the scoreboard to do.
 enum class Command : uint8_t { PointLeft, PointRight, FoulLeft, FoulRight, Undo, Brightness, Reset };

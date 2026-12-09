@@ -8,13 +8,14 @@ using namespace sb;
 
 namespace {
 
-constexpr uint8_t kPointLeft = 1 << 0;
-constexpr uint8_t kFoulLeft = 1 << 1;
-constexpr uint8_t kUndo = 1 << 2;
-constexpr uint8_t kFoulRight = 1 << 3;
-constexpr uint8_t kPointRight = 1 << 4;
-constexpr uint8_t kBrightness = 1 << 5;
-constexpr uint8_t kReset = 1 << 6;
+constexpr uint8_t bit(Button button) { return 1 << static_cast<int>(button); }
+constexpr uint8_t kPointLeft = bit(Button::PointLeft);
+constexpr uint8_t kFoulLeft = bit(Button::FoulLeft);
+constexpr uint8_t kUndo = bit(Button::Undo);
+constexpr uint8_t kFoulRight = bit(Button::FoulRight);
+constexpr uint8_t kPointRight = bit(Button::PointRight);
+constexpr uint8_t kBrightness = bit(Button::Brightness);
+constexpr uint8_t kReset = bit(Button::Reset);
 
 // Drives Buttons with a 10 ms polling clock and collects the events.
 struct Bench {
@@ -99,6 +100,7 @@ static void test_both_points_pressed_together() {
   Bench b;
   b.press(kPointLeft | kPointRight);
   TEST_ASSERT_EQUAL(2, b.events.size());
+  // Events come in pin order.
   expectEvent(b, 0, Command::PointLeft, false);
   expectEvent(b, 1, Command::PointRight, false);
 }

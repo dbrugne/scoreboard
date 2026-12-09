@@ -12,11 +12,15 @@ struct Press {
 };
 // What a press does, per button; the reset button is handled apart.
 constexpr Press kPresses[kReset] = {
-    {Command::PointLeft, true}, {Command::FoulLeft, true},    {Command::Undo, false},
-    {Command::FoulRight, true}, {Command::PointRight, true}, {Command::Brightness, false},
+    {Command::FoulLeft, true},   {Command::PointLeft, true}, {Command::Undo, false},
+    {Command::PointRight, true}, {Command::FoulRight, true}, {Command::Brightness, false},
 };
 
+constexpr const char* kNames[kButtonCount] = {"FOUL L", "POINT L", "UNDO", "POINT R", "FOUL R", "BRIGHT", "RESET"};
+
 }  // namespace
+
+const char* buttonName(Button button) { return kNames[static_cast<size_t>(button)]; }
 
 size_t Buttons::poll(uint8_t pressedMask, uint32_t nowMs, InputEvent* events) {
   size_t count = 0;
