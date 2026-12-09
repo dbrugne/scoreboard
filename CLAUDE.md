@@ -45,6 +45,7 @@ PlatformIO runs from `.venv`.
 - `.venv/bin/pio run -e scoreboard -t upload`: builds and flashes.
 - `.venv/bin/pio run -e hwtest -t upload`: builds and flashes the hardware test firmware (SYS-012 to SYS-015).
 - `python3 tools/make_font.py`: regenerates the digit font.
+- `python3 tools/make_splash.py`: converts `assets/splash.png` into `lib/core/splash.cpp`; needs ffmpeg.
 - `python3 tools/make_sounds.py`: converts the recordings of `sounds/` into `src/sounds.cpp`; needs ffmpeg.
 
 `lib/core` is plain C++ with no Arduino dependency, so it runs on the host. `lib/hub75_waveshare` is Waveshare's copy of the library, unmodified.

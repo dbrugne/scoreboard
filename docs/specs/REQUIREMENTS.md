@@ -211,7 +211,7 @@ The scoreboard shall read each button on the expander pin that `docs/HARDWARE.md
 
 ## DSP — Display
 
-Next ID: DSP-016
+Next ID: DSP-017
 
 ### DSP-001
 
@@ -304,6 +304,13 @@ The new-match prompt shall show the text "Nouveau match ?".
 The new-match prompt shall show a progress bar filled in proportion to the duration of the reset button's press, full at 1.7 s.
 
 - Verification: bench: the bar fills over the length of the reset recording
+- Status: Draft
+
+### DSP-016
+
+When the new-match command is issued, the scoreboard shall show the splash image for 3 s ± 0.1 s, then the score screen.
+
+- Verification: bench: hold the reset button until the match resets, time the splash image
 - Status: Draft
 
 ### DSP-014
@@ -428,13 +435,20 @@ If no valid brightness level is stored, then the scoreboard shall use the 25 % l
 
 ## SYS — System
 
-Next ID: SYS-016
+Next ID: SYS-017
 
 ### SYS-001
 
-When powered on, the scoreboard shall show the score screen within 1 s.
+When powered on, the scoreboard shall show the splash image within 1 s, and the score screen 3 s ± 0.1 s after power-on.
 
-- Verification: bench: boot message on the serial console
+- Verification: inspection: `preview/splash.bmp`; bench: time the splash image at power-on
+- Status: Draft
+
+### SYS-016
+
+While the splash image is shown, at power-on or after a new-match command, the scoreboard shall handle every press as it does on the score screen.
+
+- Verification: bench: press a point button during the splash image, the score shown after it has gained one point
 - Status: Draft
 
 ### SYS-002

@@ -6,6 +6,7 @@
 #include "display.h"
 #include "expander.h"
 #include "layout.h"
+#include "splash.h"
 #include "storage.h"
 
 namespace {
@@ -15,6 +16,7 @@ constexpr uint32_t kDetectMs = 2000;  // Between two searches for a missing expa
 constexpr uint16_t kPressToneHz = 880;
 constexpr uint16_t kPressToneMs = 300;
 constexpr uint32_t kRefusalMs = 400;  // How long an ignored press shows its no-entry signs.
+constexpr uint32_t kSplashMs = 3000;  // How long the splash image stays, at power-on and after a reset.
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
 sb::Match match;
@@ -30,17 +32,23 @@ sb::ScorePart refusedPart = sb::ScorePart::None;
 sb::Team refusedTeam = sb::Team::Left;
 uint32_t refusedSince = 0;
 
-enum class Screen { Score, Gauge, ResetPrompt };
-Screen shownScreen = Screen::Score;
+bool splashOn = true;
+uint32_t splashSince = 0;
+
+enum class Screen { Splash, Score, Gauge, ResetPrompt };
+Screen shownScreen = Screen::Splash;
 
 Screen currentScreen() {
+  if (splashOn) return Screen::Splash;
   if (buttons.resetPending()) return Screen::ResetPrompt;
   return gaugeOn ? Screen::Gauge : Screen::Score;
 }
 
 void render(uint32_t now) {
   shownScreen = currentScreen();
-  if (shownScreen == Screen::ResetPrompt) {
+  if (shownScreen == Screen::Splash) {
+    sb::drawSplash(canvas);
+  } else if (shownScreen == Screen::ResetPrompt) {
     sb::drawResetPrompt(canvas, buttons.resetHeldMs(now), sb::kResetHoldMs);
   } else {
     sb::drawScore(canvas, match.score(), refusedPart, refusedTeam);
@@ -60,6 +68,8 @@ void run(sb::Command command, uint32_t now) {
     case sb::Command::Reset:
       changed = match.size() > 0;
       match.reset();
+      splashOn = true;
+      splashSince = now;
       break;
     case sb::Command::Brightness:
       brightnessLevel = sb::nextBrightnessLevel(brightnessLevel);
@@ -179,7 +189,7 @@ void setup() {
     return;
   }
   render(millis());
-  Serial.printf("Score shown %lu ms after boot\n", millis());
+  Serial.printf("Splash image shown %lu ms after boot\n", millis());
   expander::begin();
   expander::detect();
   audio::begin();
@@ -191,6 +201,7 @@ void loop() {
   const uint32_t now = millis();
   pollButtons(now);
   pollSerial(now);
+  if (splashOn && now - splashSince >= kSplashMs) splashOn = false;
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
   if (refusedPart != sb::ScorePart::None && now - refusedSince >= kRefusalMs) {
     refusedPart = sb::ScorePart::None;

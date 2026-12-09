@@ -6,6 +6,7 @@
 #include "brightness.h"
 #include "hwtest_screen.h"
 #include "layout.h"
+#include "splash.h"
 
 using namespace sb;
 
@@ -70,6 +71,8 @@ int main() {
   writeBmp(canvas, "preview/ignored_point_left.bmp");
   drawScore(canvas, Score{{{7, 1}, {12, 2}}}, ScorePart::Fouls, Team::Right);
   writeBmp(canvas, "preview/ignored_foul_right.bmp");
+  drawSplash(canvas);
+  writeBmp(canvas, "preview/splash.bmp");
   drawHardwareTest(canvas, "POINT L", 0b0000010, true);
   writeBmp(canvas, "preview/hwtest.bmp");
   printf("preview/hwtest.bmp\n");
