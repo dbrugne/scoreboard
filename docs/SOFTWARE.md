@@ -1,13 +1,13 @@
 # Software
 
-Every language, tool and library of the firmware, with its version. `platformio.ini` and `lib/hub75_waveshare/library.json` are what enforce the pinned ones.
+`platformio.ini` and `lib/hub75_waveshare/library.json` enforce the pinned versions.
 
 ## Languages
 
 | Language | Version | Used for |
 |---|---|---|
 | C++ | C++17 on the host; the Arduino core's default on the board | Firmware, tests, preview |
-| Python | 3.14 (the platform rejects 3.15) | PlatformIO, `tools/make_font.py` |
+| Python | 3.14 (the platform rejects 3.15) | PlatformIO, `tools/make_*.py` |
 
 ## Toolchain
 
@@ -20,6 +20,7 @@ Every language, tool and library of the firmware, with its version. `platformio.
 | xtensa-esp-elf GCC | 14.2.0 | Board compiler |
 | esptool | 5.1.2 | Flashing |
 | PlatformIO native platform | 1.2.1 | Host builds (tests, preview) with the host's compiler |
+| ffmpeg | Not pinned | Image, GIF and audio conversion in `tools/make_splash.py`, `make_animations.py`, `make_sounds.py` |
 
 Setup: `python3.14 -m venv .venv && .venv/bin/pip install platformio`.
 

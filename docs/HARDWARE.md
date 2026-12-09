@@ -1,21 +1,21 @@
 # Hardware
 
-Every hardware fact of the scoreboard lives here. A component without a link has no known product reference.
+A component without a link has no known product reference.
 
 ## Components
 
 | Component | Qty | Model | Key ratings | Product page |
 |---|---|---|---|---|
 | Controller board | 1 | Waveshare ESP32-S3-RGB-Matrix | ESP32-S3, 32 MB flash, 16 MB PSRAM | [docs.waveshare.com](https://docs.waveshare.com/ESP32-S3-RGB-Matrix) |
-| LED module | 4 | Outdoor P5, HUB75, ICN2038S driver | 64×32 px, 320×160 mm, 1/8 scan | |
+| LED module | 4 | Outdoor P5, HUB75, ICN2038S driver, P5-320x160-8S-1921 | 64×32 px, 320×160 mm, 1/8 scan | [aliexpress.com](https://fr.aliexpress.com/item/1005010560338789.html) |
 | Power supply | 1 | Mean Well LRS-200-5 | 5 V / 40 A (200 W), set to 5.03 V | [digikey.ca](https://www.digikey.ca/en/products/detail/mean-well-usa-inc/LRS-200-5/7705029) |
-| I2C expander | 1 | PCF8574 module | 8 quasi-bidirectional I/O | [ti.com](https://www.ti.com/product/PCF8574) |
+| I2C expander | 1 | PCF8574 module | 8 quasi-bidirectional I/O | [amazon.fr](https://www.amazon.fr/dp/B07S9NDR3W); chip: [ti.com](https://www.ti.com/product/PCF8574) |
 | Push button | 7 | Momentary, dry contact: 2 green, 2 yellow, 1 white, 1 black, 1 red | | |
 | Pull-up resistor | 7 | 1 kΩ | | |
 | Speaker | 1 | Supplied with the controller board | 8 Ω, 5 W | |
 | HUB75 ribbon | 3 | 16-pin IDC, 30 cm | | |
 | Module power cable | 2 | Factory Y cable | | |
-| Mains inlet | 1 | IEC, with switch | | |
+| Mains inlet | 1 | IEC 320 C14, with lit switch and fuse holder | 6 A at 250 V AC; fitted with an F5A fuse; supplied with spare F5A and F10A fuses and three 18 AWG wires | [amazon.fr](https://www.amazon.fr/dp/B0B567SDK6) |
 | USB-C terminal-block adapter | 1 | | | |
 
 ## Controller board
@@ -29,7 +29,7 @@ Every hardware fact of the scoreboard lives here. A component without a link has
 
 ## Display
 
-- Final mounting: portrait, side by side, 64×32 cm, all modules facing the same way.
+- Mounting: portrait, side by side, 64×32 cm, all modules facing the same way.
 - Chained OUT→IN with the ribbons.
 
 ## Power
@@ -58,7 +58,7 @@ Each button sits between its expander pin and GND (active low: bit at 0 = presse
 | P7 | Unused | | |
 | INT | Not connected: the buttons are read by polling | | |
 
-Left and right are as seen from the front. A remote control box will wire its buttons in parallel with the front ones on P0–P4.
+Left and right are as seen from the front.
 
 ## Audio
 
@@ -89,5 +89,5 @@ Pin numbers from Waveshare's `09_Music_Player` example ([github.com](https://git
 - Address 0x20 (A0–A2 jumpers at default); the jumpers allow 0x20 to 0x27.
 - Bus speed: 100 kHz.
 - Writing 0xFF to the expander turns all its pins into inputs.
-- IO45 and IO46 are strapping pins: the firmware drives nothing on them before it starts the I2C bus.
+- The firmware drives nothing on IO45 and IO46 before it starts the I2C bus (strapping pins, see Controller board).
 - Fallback if the board does not boot with the expander wired: remove the module's pull-ups and enable the ESP32's internal ones after boot.

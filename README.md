@@ -14,8 +14,8 @@ python3.14 -m venv .venv && .venv/bin/pip install platformio
 
 - [`docs/specs/REQUIREMENTS.md`](docs/specs/REQUIREMENTS.md): what the scoreboard does.
 - [`docs/HARDWARE.md`](docs/HARDWARE.md): components, wiring, bench power-on order.
-- [`docs/SOFTWARE.md`](docs/SOFTWARE.md): toolchain and library versions.
-- [`CLAUDE.md`](CLAUDE.md): working rules, every build command, remaining work.
+- [`docs/SOFTWARE.md`](docs/SOFTWARE.md): toolchain and library versions, environment setup.
+- [`CLAUDE.md`](CLAUDE.md): working rules, build commands, remaining work.
 
 ## Layout
 

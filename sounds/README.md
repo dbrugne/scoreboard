@@ -1,3 +1,3 @@
 # Sounds
 
-Source recordings, any format ffmpeg reads. `python3 tools/make_sounds.py` converts those its `SOUNDS` table names into `src/sounds.cpp`; that table says which recording plays for which event.
+Source recordings, any format ffmpeg reads. The `SOUNDS` table of `tools/make_sounds.py` says which recording plays for which event.

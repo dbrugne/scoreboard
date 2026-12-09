@@ -1,17 +1,6 @@
 # Requirements
 
-The single source of truth for what the scoreboard does. Writing rules: [`CLAUDE.md`](CLAUDE.md).
-
-## Contents
-
-- [Glossary](#glossary)
-- [MAT — Match](#mat--match)
-- [INP — Inputs](#inp--inputs)
-- [DSP — Display](#dsp--display)
-- [ANI — Animations](#ani--animations)
-- [SND — Sound](#snd--sound)
-- [PER — Persistence](#per--persistence)
-- [SYS — System](#sys--system)
+Writing rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## Glossary
 
@@ -212,7 +201,7 @@ The scoreboard shall read each button on the expander pin that `docs/HARDWARE.md
 
 ## DSP — Display
 
-Next ID: DSP-017
+Next ID: DSP-018
 
 ### DSP-001
 
@@ -267,7 +256,7 @@ When a brightness command is received, the scoreboard shall set the display to t
 
 ### DSP-008
 
-The scoreboard shall show the brightness gauge on the score screen until 1 s ± 0.1 s after the latest brightness command.
+While the score screen or an animation is shown, the scoreboard shall show the brightness gauge over it until 1 s ± 0.1 s after the latest brightness command.
 
 - Verification: bench: time the gauge after one press, and after two presses 0.5 s apart
 - Status: Draft
@@ -329,11 +318,19 @@ While no animation plays, when a press on a foul button is ignored, the scoreboa
 - Verification: inspection: `preview/ignored_foul_right.bmp`; bench: press a foul button twice within the repeat guard
 - Status: Draft
 
+### DSP-017
+
+The score screen shall show each team's points centred horizontally between that team's foul circles and the centre line of the display.
+
+- Verification: inspection: `preview/score_*.bmp`
+- Status: Draft
+- Rationale: the units digit moves when the tens digit appears.
+
 ## ANI — Animations
 
 Next ID: ANI-012
 
-Animation table. Each entry is described for the left team; `python3 tools/make_animations.py` renders them all to `preview/animations/index.html`.
+Animation table. Each entry is described for the left team.
 
 | ID | Kind | What it shows | Duration |
 |---|---|---|---|
@@ -418,11 +415,11 @@ The scoreboard shall draw each animation of the right team as the mirror image o
 
 ### ANI-009
 
-While an animation plays, when a command other than brightness is accepted, the scoreboard shall end that animation within 100 ms.
+While an animation plays, when a command other than brightness is received, the scoreboard shall end that animation within 100 ms.
 
 - Verification: bench: press the undo button during an animation, the score screen shows at once
 - Status: Draft
-- Rationale: the score shown never lags behind the referee; a point or a foul then starts its own animation.
+- Rationale: the score shown never lags behind the referee; an accepted point or foul then starts its own animation.
 
 ### ANI-010
 
@@ -534,7 +531,7 @@ If no valid brightness level is stored, then the scoreboard shall use the 25 % l
 
 ## SYS — System
 
-Next ID: SYS-017
+Next ID: SYS-018
 
 ### SYS-001
 
@@ -566,7 +563,7 @@ If the display cannot start, then the scoreboard shall report it on the serial c
 
 ### SYS-004
 
-When `?` is received on the serial console, the scoreboard shall print the display's refresh rate, the number of actions in the history and the brightness level.
+When `?` is received on the serial console, the scoreboard shall print the display's refresh rate, the number of actions in the history, the brightness level and the duration of the slowest animation frame drawn since the previous `?`.
 
 - Verification: bench: send `?`
 - Status: Draft
@@ -650,3 +647,11 @@ Where the hardware test mode is enabled at build time, when powered on, the scor
 - Verification: bench: flash the `hwtest` environment, listen at power-on
 - Status: Draft
 - Rationale: checks the codec, the amplifier and the speaker.
+
+### SYS-017
+
+When the expander stops answering, the scoreboard shall keep the score screen shown with the score unchanged.
+
+- Verification: bench: unplug the expander mid-match, the score stays shown
+- Status: Draft
+- Rationale: a lost expander is a wiring fault, fixed in the wiring.
