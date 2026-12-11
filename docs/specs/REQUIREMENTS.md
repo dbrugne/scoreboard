@@ -19,6 +19,7 @@ Writing rules: [`CLAUDE.md`](CLAUDE.md).
 | Press | The time a button is held down, from the moment INP-001 registers it. |
 | Expander | The I2C I/O expander the seven buttons are wired to; its pins and addresses are in `docs/HARDWARE.md`. |
 | Detected | Said of the expander once it has answered on the I2C bus. |
+| Firmware version | The two numbers, written `major.minor`, that identify a release of the firmware. |
 
 ## MAT — Match
 
@@ -509,7 +510,7 @@ If no valid brightness level is stored, then the scoreboard shall use the 25 % l
 
 ## SYS — System
 
-Next ID: SYS-018
+Next ID: SYS-019
 
 ### SYS-001
 
@@ -541,9 +542,16 @@ If the display cannot start, then the scoreboard shall report it on the serial c
 
 ### SYS-004
 
-When `?` is received on the serial console, the scoreboard shall print the display's refresh rate, the number of actions in the history, the brightness level and the duration of the slowest animation frame drawn since the previous `?`.
+When `?` is received on the serial console, the scoreboard shall print the firmware version, the display's refresh rate, the number of actions in the history, the brightness level and the duration of the slowest animation frame drawn since the previous `?`.
 
 - Verification: bench: send `?`
+- Status: Draft
+
+### SYS-018
+
+When powered on, the scoreboard shall print the firmware version on the serial console.
+
+- Verification: bench: read the boot messages
 - Status: Draft
 
 ### SYS-005

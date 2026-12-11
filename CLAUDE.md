@@ -7,6 +7,8 @@
 - Never mention the assistant in code, comments or commit messages.
 - **Never commit or push without the owner's explicit order**, given for that specific work. An earlier authorisation does not carry over. This covers every file, `CLAUDE.md` included.
 - When ordered to commit: small, atomic commits on `main`; short message, no body. Propose the list of commit messages first.
+- The firmware version is `kFirmwareVersion` in `lib/core/version.h`, and nowhere else. It reads `major.minor`. When the owner orders to increment it, add one to the minor there; the major changes only when he says so, and the minor then returns to 0.
+- The owner cuts a GitHub release once he has validated a set of changes; each release carries a version above the previous release's. When he validates a set of changes or mentions a release, remind him to increment the version first if it still equals the previous release's.
 - This file is maintained across sessions; the remaining work, every open question and every point still to validate live in its last section, "TODO", one item each, and nowhere else in this file.
 
 ## Requirement-driven development

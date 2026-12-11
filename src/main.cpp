@@ -9,6 +9,7 @@
 #include "layout.h"
 #include "splash.h"
 #include "storage.h"
+#include "version.h"
 
 namespace {
 
@@ -132,8 +133,9 @@ void pollSerial(uint32_t now) {
       case 'b': run(sb::Command::Brightness, now); break;
       case 'R': run(sb::Command::Reset, now); break;
       case '?':
-        Serial.printf("refresh %d Hz, %u actions, brightness %u %%, slowest animation frame %lu ms\n", display::refreshRateHz(),
-                      (unsigned)match.size(), sb::kBrightnessPercents[brightnessLevel], static_cast<unsigned long>(slowestFrameMs));
+        Serial.printf("firmware version %s, refresh %d Hz, %u actions, brightness %u %%, slowest animation frame %lu ms\n",
+                      sb::kFirmwareVersion, display::refreshRateHz(), (unsigned)match.size(), sb::kBrightnessPercents[brightnessLevel],
+                      static_cast<unsigned long>(slowestFrameMs));
         slowestFrameMs = 0;
         Serial.println("q/a: point/foul left, p/l: point/foul right, u: undo, b: brightness, R: reset");
         break;
@@ -198,6 +200,7 @@ void pollButtons(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
+  Serial.printf("Firmware version %s\n", sb::kFirmwareVersion);
   // Resets the board if loop() stalls.
   enableLoopWDT();
 

@@ -7,6 +7,7 @@
 #include "display.h"
 #include "expander.h"
 #include "hwtest_screen.h"
+#include "version.h"
 
 namespace {
 
@@ -29,6 +30,7 @@ void render() {
 
 void setup() {
   Serial.begin(115200);
+  Serial.printf("Firmware version %s (hardware test)\n", sb::kFirmwareVersion);
   if (!display::begin(kBrightnessPercent)) {
     Serial.println("Display driver failed to start");
     return;
