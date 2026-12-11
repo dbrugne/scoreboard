@@ -36,10 +36,9 @@ struct Bench {
   }
 };
 
-void expectEvent(const Bench& b, size_t index, Command command, bool ignored) {
+void expectEvent(const Bench& b, size_t index, Command command) {
   TEST_ASSERT_GREATER_THAN(index, b.events.size());
   TEST_ASSERT_EQUAL(static_cast<int>(command), static_cast<int>(b.events[index].command));
-  TEST_ASSERT_EQUAL(ignored, b.events[index].ignored);
 }
 
 }  // namespace
@@ -51,7 +50,7 @@ static void test_point_fires_on_press_once() {
   Bench b;
   b.hold(kPointLeft, 500);
   TEST_ASSERT_EQUAL(1, b.events.size());
-  expectEvent(b, 0, Command::PointLeft, false);
+  expectEvent(b, 0, Command::PointLeft);
 }
 
 static void test_bounce_shorter_than_debounce_is_filtered() {
@@ -74,8 +73,8 @@ static void test_foul_buttons_issue_foul_commands() {
   b.press(kFoulLeft);
   b.press(kFoulRight);
   TEST_ASSERT_EQUAL(2, b.events.size());
-  expectEvent(b, 0, Command::FoulLeft, false);
-  expectEvent(b, 1, Command::FoulRight, false);
+  expectEvent(b, 0, Command::FoulLeft);
+  expectEvent(b, 1, Command::FoulRight);
 }
 
 static void test_just_pressed_reports_each_registered_press_once() {
@@ -98,18 +97,18 @@ static void test_repeat_on_same_button_is_ignored_within_guard() {
   Bench b;
   b.press(kPointLeft);
   b.press(kPointLeft);
-  TEST_ASSERT_EQUAL(2, b.events.size());
-  expectEvent(b, 1, Command::PointLeft, true);
+  TEST_ASSERT_EQUAL(1, b.events.size());
   b.hold(0, kRepeatGuardMs);
   b.press(kPointLeft);
-  expectEvent(b, 2, Command::PointLeft, false);
+  TEST_ASSERT_EQUAL(2, b.events.size());
+  expectEvent(b, 1, Command::PointLeft);
 }
 
 static void test_guard_does_not_block_other_buttons() {
   Bench b;
   b.press(kPointLeft);
   b.press(kPointRight);
-  expectEvent(b, 1, Command::PointRight, false);
+  expectEvent(b, 1, Command::PointRight);
 }
 
 static void test_both_points_pressed_together() {
@@ -117,8 +116,8 @@ static void test_both_points_pressed_together() {
   b.press(kPointLeft | kPointRight);
   TEST_ASSERT_EQUAL(2, b.events.size());
   // Events come in pin order.
-  expectEvent(b, 0, Command::PointLeft, false);
-  expectEvent(b, 1, Command::PointRight, false);
+  expectEvent(b, 0, Command::PointLeft);
+  expectEvent(b, 1, Command::PointRight);
 }
 
 static void test_undo_fires_on_press_and_repeats_without_guard() {
@@ -127,8 +126,8 @@ static void test_undo_fires_on_press_and_repeats_without_guard() {
   b.hold(0, 100);
   b.press(kUndo);
   TEST_ASSERT_EQUAL(2, b.events.size());
-  expectEvent(b, 0, Command::Undo, false);
-  expectEvent(b, 1, Command::Undo, false);
+  expectEvent(b, 0, Command::Undo);
+  expectEvent(b, 1, Command::Undo);
 }
 
 static void test_brightness_fires_on_each_press() {
@@ -136,8 +135,8 @@ static void test_brightness_fires_on_each_press() {
   b.press(kBrightness);
   b.press(kBrightness);
   TEST_ASSERT_EQUAL(2, b.events.size());
-  expectEvent(b, 0, Command::Brightness, false);
-  expectEvent(b, 1, Command::Brightness, false);
+  expectEvent(b, 0, Command::Brightness);
+  expectEvent(b, 1, Command::Brightness);
 }
 
 static void test_reset_released_before_hold_does_nothing() {
@@ -157,7 +156,7 @@ static void test_reset_held_fires_once() {
   TEST_ASSERT_FALSE(b.buttons.resetPending());
   b.hold(0, 100);
   TEST_ASSERT_EQUAL(1, b.events.size());
-  expectEvent(b, 0, Command::Reset, false);
+  expectEvent(b, 0, Command::Reset);
 }
 
 static void test_points_still_fire_while_reset_is_held() {
@@ -165,7 +164,7 @@ static void test_points_still_fire_while_reset_is_held() {
   b.hold(kReset, kResetHoldMs / 2);
   b.hold(kReset | kPointLeft, 100);
   TEST_ASSERT_EQUAL(1, b.events.size());
-  expectEvent(b, 0, Command::PointLeft, false);
+  expectEvent(b, 0, Command::PointLeft);
 }
 
 int main() {

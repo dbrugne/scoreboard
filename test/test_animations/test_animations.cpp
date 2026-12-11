@@ -43,12 +43,6 @@ static void test_third_foul_calls_for_the_opponents_point_animation() {
   TEST_ASSERT_TRUE(team == Team::Right);
 }
 
-static void test_third_foul_without_penalty_point_calls_for_no_animation() {
-  AnimationKind kind;
-  Team team;
-  TEST_ASSERT_FALSE(animationFor(Action::FoulLeft, score(3, 2, kMaxPoints, 0), score(3, 0, kMaxPoints, 0), kind, team));
-}
-
 static void test_animation_counts() {
   TEST_ASSERT_EQUAL(14, animationCount(AnimationKind::Point));
   TEST_ASSERT_EQUAL(8, animationCount(AnimationKind::Foul));
@@ -101,7 +95,6 @@ int main() {
   RUN_TEST(test_point_calls_for_a_point_animation);
   RUN_TEST(test_foul_calls_for_a_foul_animation);
   RUN_TEST(test_third_foul_calls_for_the_opponents_point_animation);
-  RUN_TEST(test_third_foul_without_penalty_point_calls_for_no_animation);
   RUN_TEST(test_animation_counts);
   RUN_TEST(test_every_animation_ends_on_the_new_score);
   RUN_TEST(test_every_animation_changes_the_picture);

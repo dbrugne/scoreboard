@@ -7,12 +7,8 @@ namespace sb {
 
 constexpr Color kDigitColor = rgb(255, 255, 255);
 constexpr Color kFoulColor = rgb(255, 180, 0);
-constexpr Color kNoEntryColor = rgb(255, 0, 0);
-constexpr Color kNoEntryBarColor = rgb(255, 255, 255);
 // Distinct from the digits the gauge sits between.
 constexpr Color kGaugeColor = rgb(0, 160, 255);
-
-enum class ScorePart : uint8_t { None, Points, Fouls };
 
 struct Rect {
   int x, y, width, height;
@@ -22,8 +18,7 @@ Rect scoreZone(Team team);
 Rect foulCircle(Team team, int index);
 
 // Each team owns one half of the canvas: foul circles on the outer edge, score centred in the rest.
-// refused: the part of refusedTeam's half replaced by no-entry signs.
-void drawScore(Canvas& canvas, const Score& score, ScorePart refused = ScorePart::None, Team refusedTeam = Team::Left);
+void drawScore(Canvas& canvas, const Score& score);
 
 // Vertical gauge in the gap between the two scores, drawn over drawScore().
 void drawBrightnessGauge(Canvas& canvas, uint8_t level);

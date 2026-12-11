@@ -42,15 +42,15 @@ size_t Buttons::poll(uint8_t pressedMask, uint32_t nowMs, InputEvent* events) {
         resetFired_ = false;
       } else if (resetPending() && resetHeldMs(nowMs) >= kResetHoldMs) {
         resetFired_ = true;
-        events[count++] = {Command::Reset, false};
+        events[count++] = {Command::Reset};
       }
     } else if (edge && s.down) {
       const bool ignored = kPresses[i].guarded && s.accepted && nowMs - s.acceptedAt < kRepeatGuardMs;
       if (!ignored) {
         s.accepted = true;
         s.acceptedAt = nowMs;
+        events[count++] = {kPresses[i].command};
       }
-      events[count++] = {kPresses[i].command, ignored};
     }
   }
   return count;

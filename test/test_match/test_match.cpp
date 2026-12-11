@@ -61,14 +61,27 @@ static void test_points_are_capped_and_capped_points_are_not_recorded() {
   for (int i = 0; i < kMaxPoints; i++) TEST_ASSERT_TRUE(m.apply(Action::PointLeft));
   TEST_ASSERT_FALSE(m.apply(Action::PointLeft));
   TEST_ASSERT_EQUAL(kMaxPoints, m.size());
-  for (int i = 0; i < 3; i++) m.apply(Action::FoulRight);
   expectScore(m, kMaxPoints, 0, 0, 0);
 }
 
-static void test_full_match_drops_actions() {
+static void test_third_foul_is_ignored_when_opponent_has_maximum_points() {
   Match m;
-  for (size_t i = 0; i < Match::kCapacity; i++) TEST_ASSERT_TRUE(m.apply(Action::FoulLeft));
-  TEST_ASSERT_FALSE(m.apply(Action::FoulLeft));
+  for (int i = 0; i < kMaxPoints; i++) m.apply(Action::PointLeft);
+  TEST_ASSERT_TRUE(m.apply(Action::FoulRight));
+  TEST_ASSERT_TRUE(m.apply(Action::FoulRight));
+  TEST_ASSERT_FALSE(m.apply(Action::FoulRight));
+  TEST_ASSERT_EQUAL(kMaxPoints + 2, m.size());
+  expectScore(m, kMaxPoints, 0, 0, 2);
+}
+
+static void test_full_match_drops_actions() {
+  // No sequence of commands fills the history: a full one comes only from a stored match.
+  uint8_t image[Match::kCapacity];
+  for (uint8_t& action : image) action = static_cast<uint8_t>(Action::FoulLeft);
+  Match m;
+  m.load(image, sizeof(image));
+  TEST_ASSERT_EQUAL(Match::kCapacity, m.size());
+  TEST_ASSERT_FALSE(m.apply(Action::PointLeft));
 }
 
 static void test_persisted_image_restores_score_and_history() {
@@ -99,6 +112,7 @@ int main() {
   RUN_TEST(test_undo_walks_back_the_history);
   RUN_TEST(test_new_match_clears_score_and_history);
   RUN_TEST(test_points_are_capped_and_capped_points_are_not_recorded);
+  RUN_TEST(test_third_foul_is_ignored_when_opponent_has_maximum_points);
   RUN_TEST(test_full_match_drops_actions);
   RUN_TEST(test_persisted_image_restores_score_and_history);
   RUN_TEST(test_load_stops_at_corrupted_byte);

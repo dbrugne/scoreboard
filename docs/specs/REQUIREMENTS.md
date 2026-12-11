@@ -15,6 +15,7 @@ Writing rules: [`CLAUDE.md`](CLAUDE.md).
 | History | The actions of the match, in order. |
 | Match | The score and its history. |
 | Animation | One entry of the animation table of the ANI section, played between the score screen before a point or a foul and the score screen after it. |
+| Recording | A pre-recorded sound the scoreboard plays on the speaker; the scoreboard records nothing. |
 | Press | The time a button is held down, from the moment INP-001 registers it. |
 | Expander | The I2C I/O expander the seven buttons are wired to; its pins and addresses are in `docs/HARDWARE.md`. |
 | Detected | Said of the expander once it has answered on the I2C bus. |
@@ -61,9 +62,9 @@ While a team has 19 points, when a point command is received for that team, the 
 
 ### MAT-006
 
-While a team has 19 points, when the opposing team receives its third foul, the scoreboard shall leave that team's points at 19.
+While a team has 19 points and the opposing team has two fouls, when a foul command is received for the opposing team, the scoreboard shall ignore it.
 
-- Verification: test `test_points_are_capped_and_capped_points_are_not_recorded`
+- Verification: test `test_third_foul_is_ignored_when_opponent_has_maximum_points`
 - Status: Draft
 
 ### MAT-007
@@ -79,14 +80,6 @@ While the history is empty, when an undo command is received, the scoreboard sha
 
 - Verification: test `test_undo_walks_back_the_history`
 - Status: Draft
-
-### MAT-009
-
-While the history holds 255 actions, when a point or foul command is received, the scoreboard shall ignore it.
-
-- Verification: test `test_full_match_drops_actions`
-- Status: Draft
-- Rationale: bounds the stored match, far above a real one.
 
 ### MAT-010
 
@@ -303,21 +296,6 @@ When the new-match command is issued, the scoreboard shall show the splash image
 - Verification: bench: hold the reset button until the match resets, time the splash image
 - Status: Draft
 
-### DSP-014
-
-While no animation plays, when a press on a point button is ignored, the scoreboard shall show a no-entry sign in place of that team's score for 400 ms ± 20 ms.
-
-- Verification: inspection: `preview/ignored_point_left.bmp`; bench: press a point button twice within the repeat guard
-- Status: Draft
-- Rationale: tells whoever pressed that the press was seen and refused; a blink would be mistaken for an animation.
-
-### DSP-015
-
-While no animation plays, when a press on a foul button is ignored, the scoreboard shall show a no-entry sign in place of each of that team's foul circles for 400 ms ± 20 ms.
-
-- Verification: inspection: `preview/ignored_foul_right.bmp`; bench: press a foul button twice within the repeat guard
-- Status: Draft
-
 ### DSP-017
 
 The score screen shall show each team's points centred horizontally between that team's foul circles and the centre line of the display.
@@ -382,7 +360,7 @@ While the splash image is shown at its full size, the scoreboard shall show yell
 
 When a team gains a point, by a point command or by a penalty, the scoreboard shall play one point animation of the animation table.
 
-- Verification: test `test_point_calls_for_a_point_animation`; test `test_third_foul_calls_for_the_opponents_point_animation`; test `test_third_foul_without_penalty_point_calls_for_no_animation`; bench: press a point button
+- Verification: test `test_point_calls_for_a_point_animation`; test `test_third_foul_calls_for_the_opponents_point_animation`; bench: press a point button
 - Status: Draft
 
 ### ANI-005
@@ -425,7 +403,7 @@ While an animation plays, when a command other than brightness is received, the 
 
 While an animation plays, when a press is ignored, the scoreboard shall keep playing the animation.
 
-- Verification: bench: press the same point button twice within the repeat guard, the animation plays to its end without a no-entry sign
+- Verification: bench: press the same point button twice within the repeat guard, the animation plays to its end
 - Status: Draft
 
 ### ANI-011
@@ -441,9 +419,9 @@ Next ID: SND-007
 
 ### SND-001
 
-When a button press is accepted, the scoreboard shall play that button's sound on the speaker.
+When a point, foul, undo or brightness command issued by a button is accepted, the scoreboard shall play that button's sound on the speaker.
 
-- Verification: bench: press each button, listen; press a point button twice within the repeat guard, one sound
+- Verification: bench: press each of these buttons, listen; press a point button twice within the repeat guard, one sound; press a point button at 19 points, no sound; press the undo button with an empty history, no sound; press a foul button for a team with two fouls whose opponent has 19 points, no sound
 - Status: Draft
 
 ### SND-003
@@ -470,7 +448,7 @@ When the reset button is released before the new-match command is issued, the sc
 
 ### SND-004
 
-When a button press is accepted while a recording plays, the scoreboard shall stop that recording and play the new sound.
+When a point, foul, undo or brightness command issued by a button is accepted while a recording plays, the scoreboard shall stop that recording and play that button's sound.
 
 - Verification: bench: press point then foul within the point recording
 - Status: Draft

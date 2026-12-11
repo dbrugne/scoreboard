@@ -752,7 +752,7 @@ bool animationFor(Action action, const Score& before, const Score& after, Animat
     team = acting;
     return true;
   }
-  // The third foul: the penalty point, when the other team can still take one.
+  // The third foul: the penalty point.
   kind = AnimationKind::Point;
   team = opponent(acting);
   return after.of(team).points > before.of(team).points;

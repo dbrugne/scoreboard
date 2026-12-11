@@ -16,7 +16,6 @@ constexpr uint32_t kPollMs = 10;
 constexpr uint32_t kDetectMs = 2000;  // Between two searches for a missing expander.
 constexpr uint16_t kPressToneHz = 880;
 constexpr uint16_t kPressToneMs = 300;
-constexpr uint32_t kRefusalMs = 400;  // How long an ignored press shows its no-entry signs.
 constexpr uint32_t kGaugeMs = 1000;  // How long the brightness gauge stays after a press.
 
 sb::Match match;
@@ -26,11 +25,6 @@ sb::Canvas canvas;
 uint8_t brightnessLevel = 0;
 bool gaugeOn = false;
 uint32_t gaugeSince = 0;
-
-// The part an ignored press covers with no-entry signs, None when none shows.
-sb::ScorePart refusedPart = sb::ScorePart::None;
-sb::Team refusedTeam = sb::Team::Left;
-uint32_t refusedSince = 0;
 
 bool splashOn = true;
 uint32_t splashSince = 0;
@@ -61,7 +55,7 @@ void render(uint32_t now) {
     sb::drawAnimation(canvas, now - animationSince);
     if (gaugeOn) sb::drawBrightnessGauge(canvas, brightnessLevel);
   } else {
-    sb::drawScore(canvas, match.score(), refusedPart, refusedTeam);
+    sb::drawScore(canvas, match.score());
     if (shownScreen == Screen::Gauge) sb::drawBrightnessGauge(canvas, brightnessLevel);
   }
   display::show(canvas);
@@ -95,16 +89,18 @@ bool applyAction(sb::Action action, uint32_t now) {
   return true;
 }
 
-void run(sb::Command command, uint32_t now) {
+// Returns false when the command is ignored.
+bool run(sb::Command command, uint32_t now) {
+  bool accepted = true;
   bool changed = false;
   // A command that changes the score ends the animation playing; a point or a foul starts its own.
   if (command != sb::Command::Brightness) animationOn = false;
   switch (command) {
-    case sb::Command::PointLeft: changed = applyAction(sb::Action::PointLeft, now); break;
-    case sb::Command::PointRight: changed = applyAction(sb::Action::PointRight, now); break;
-    case sb::Command::FoulLeft: changed = applyAction(sb::Action::FoulLeft, now); break;
-    case sb::Command::FoulRight: changed = applyAction(sb::Action::FoulRight, now); break;
-    case sb::Command::Undo: changed = match.undo(); break;
+    case sb::Command::PointLeft: accepted = changed = applyAction(sb::Action::PointLeft, now); break;
+    case sb::Command::PointRight: accepted = changed = applyAction(sb::Action::PointRight, now); break;
+    case sb::Command::FoulLeft: accepted = changed = applyAction(sb::Action::FoulLeft, now); break;
+    case sb::Command::FoulRight: accepted = changed = applyAction(sb::Action::FoulRight, now); break;
+    case sb::Command::Undo: accepted = changed = match.undo(); break;
     case sb::Command::Reset:
       changed = match.size() > 0;
       match.reset();
@@ -121,6 +117,7 @@ void run(sb::Command command, uint32_t now) {
   }
   if (changed) storage::save(match);
   render(now);
+  return accepted;
 }
 
 // Serial console: one key per command.
@@ -144,21 +141,6 @@ void pollSerial(uint32_t now) {
   }
 }
 
-// An ignored press shows no-entry signs, on its team's side, in place of what it would have changed.
-void refuse(sb::Command command, uint32_t now) {
-  // An animation is not interrupted for a refusal.
-  if (animationOn) return;
-  switch (command) {
-    case sb::Command::PointLeft: refusedPart = sb::ScorePart::Points; refusedTeam = sb::Team::Left; break;
-    case sb::Command::PointRight: refusedPart = sb::ScorePart::Points; refusedTeam = sb::Team::Right; break;
-    case sb::Command::FoulLeft: refusedPart = sb::ScorePart::Fouls; refusedTeam = sb::Team::Left; break;
-    case sb::Command::FoulRight: refusedPart = sb::ScorePart::Fouls; refusedTeam = sb::Team::Right; break;
-    default: return;
-  }
-  refusedSince = now;
-  render(now);
-}
-
 // The recording of that event, else the tone.
 void playSound(const char* event) {
   const sounds::Sound* sound = sounds::find(event);
@@ -169,7 +151,7 @@ void playSound(const char* event) {
   }
 }
 
-// The sound of an accepted press. Reset has none: its recording plays during the hold.
+// The sound of an accepted command. Reset has none: its recording plays during the hold.
 void acknowledge(sb::Command command) {
   switch (command) {
     case sb::Command::PointLeft:
@@ -201,12 +183,7 @@ void pollButtons(uint32_t now) {
   }
   bool resetFired = false;
   for (size_t i = 0; i < count; i++) {
-    if (events[i].ignored) {
-      refuse(events[i].command, now);
-      continue;
-    }
-    run(events[i].command, now);
-    acknowledge(events[i].command);
+    if (run(events[i].command, now)) acknowledge(events[i].command);
     if (events[i].command == sb::Command::Reset) resetFired = true;
   }
   // The reset recording plays for as long as the hold lasts.
@@ -247,10 +224,6 @@ void loop() {
   if (splashOn && now - splashSince >= sb::kSplashMs) splashOn = false;
   if (animationOn && now - animationSince >= animationMs) animationOn = false;
   if (gaugeOn && now - gaugeSince >= kGaugeMs) gaugeOn = false;
-  if (refusedPart != sb::ScorePart::None && now - refusedSince >= kRefusalMs) {
-    refusedPart = sb::ScorePart::None;
-    render(now);
-  }
   // The splash, the reset prompt's bar and the animations move at every poll; the other screens change only with a command.
   const Screen screen = currentScreen();
   const bool moving = screen != Screen::Score && screen != Screen::Gauge;

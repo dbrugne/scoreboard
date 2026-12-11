@@ -14,11 +14,15 @@ bool play(Score& score, Action action) {
     score.of(team).points++;
     return true;
   }
-  if (++score.of(team).fouls == kFoulsPerPenalty) {
-    score.of(team).fouls = 0;
-    TeamScore& other = score.of(opponent(team));
-    if (other.points < kMaxPoints) other.points++;
+  if (score.of(team).fouls + 1 < kFoulsPerPenalty) {
+    score.of(team).fouls++;
+    return true;
   }
+  // The foul that gives the penalty point, refused when the other team cannot take it.
+  TeamScore& other = score.of(opponent(team));
+  if (other.points >= kMaxPoints) return false;
+  score.of(team).fouls = 0;
+  other.points++;
   return true;
 }
 

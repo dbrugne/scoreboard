@@ -17,7 +17,7 @@ struct AnimationInfo {
 };
 
 // Tells which kind of animation an accepted action calls for, and for which team. Returns false
-// when it calls for none: a third foul against a team whose opponent already has the maximum score.
+// when the two scores show neither a point nor a foul gained.
 bool animationFor(Action action, const Score& before, const Score& after, AnimationKind& kind, Team& team);
 
 size_t animationCount(AnimationKind kind);

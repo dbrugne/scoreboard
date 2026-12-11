@@ -24,7 +24,6 @@ constexpr uint32_t kResetHoldMs = 1700;
 
 struct InputEvent {
   Command command;
-  bool ignored;  // Dropped by the repeat guard; reported so the display can acknowledge it.
 };
 
 // Turns raw button levels into commands. Call poll() every ~10 ms.

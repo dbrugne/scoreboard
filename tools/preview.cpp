@@ -67,10 +67,6 @@ int main() {
     writeBmp(canvas, name);
     printf("%s\n", name);
   }
-  drawScore(canvas, Score{{{7, 1}, {12, 2}}}, ScorePart::Points, Team::Left);
-  writeBmp(canvas, "preview/ignored_point_left.bmp");
-  drawScore(canvas, Score{{{7, 1}, {12, 2}}}, ScorePart::Fouls, Team::Right);
-  writeBmp(canvas, "preview/ignored_foul_right.bmp");
   for (uint32_t ms : {100u, 300u, 600u, 1000u, 2000u}) {
     drawSplash(canvas, ms);
     char name[64];
